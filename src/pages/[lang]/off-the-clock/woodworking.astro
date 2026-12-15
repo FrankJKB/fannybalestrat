@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Crumbs from "../../../components/Crumbs.astro";
+import Photo from "../../../components/Photo.astro";
+import { href, langPaths, pick, useTranslations, type Lang } from "../../../i18n/ui";
+import { byOrder } from "../../../lib";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const pieces = byOrder(await getCollection("woodworking"));
+---
+<Base lang={lang} title={t("room.wood")} description={t("room.wood.text")} active="off">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.wood") }]} />
+      <h1>{t("room.wood")}</h1>
+      <p class="dek">{t("room.wood.text")}</p>
+    </header>
+    {pieces.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <div class="pieces">
+        {pieces.map(({ data }) => (
+          <article class="piece">
+            <div class:list={["piece-imgs", { two: data.photos.length === 2 }]}>
+              {data.photos.map((p) => <Photo src={p.src} tone={p.tone} alt={pick(data.title, lang)} />)}
+            </div>
+            <div>
+              <span class="kicker">{pick(data.when, lang)}</span>
+              <h2>{pick(data.title, lang)}</h2>
+              <p>{pick(data.note, lang)}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>

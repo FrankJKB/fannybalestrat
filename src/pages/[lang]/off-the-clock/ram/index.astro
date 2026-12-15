@@ -1,0 +1,33 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import Crumbs from "../../../../components/Crumbs.astro";
+import Photo from "../../../../components/Photo.astro";
+import { formatMonth, href, langPaths, pick, useTranslations, type Lang } from "../../../../i18n/ui";
+import { getTrips } from "../../../../lib";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const trips = await getTrips();
+---
+<Base lang={lang} title={t("room.ram")} description={t("room.ram.text")} active="off">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.ram") }]} />
+      <h1>RAM <span class="muted" style="font-style:italic">— Random Access Memories</span></h1>
+      <p class="dek">{t("room.ram.text")}</p>
+    </header>
+    {trips.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <div class="trips">
+        {trips.map(({ id, data }, i) => (
+          <a class="trip-card" href={href(lang, `off-the-clock/ram/${id}`)}>
+            <Photo src={data.cover.src} tone={data.cover.tone} alt={pick(data.title, lang)} eager={i < 3} />
+            <div class="row"><span class="kicker">{pick(data.country, lang)}</span><time datetime={data.date}>{formatMonth(data.date, lang)}</time></div>
+            <h2>{pick(data.title, lang)}</h2>
+            <p class="count">{data.photos.length} {t("ram.photos")}</p>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>

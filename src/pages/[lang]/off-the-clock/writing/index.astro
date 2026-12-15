@@ -1,0 +1,33 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import Crumbs from "../../../../components/Crumbs.astro";
+import { formatDate, href, langPaths, useTranslations, type Lang } from "../../../../i18n/ui";
+import { getPosts, readingMinutes, slugOf } from "../../../../lib";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+---
+<Base lang={lang} title={t("room.writing")} description={t("room.writing.text")} active="off">
+  <div class="reading">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.writing") }]} />
+      <h1>{t("room.writing")}</h1>
+      <p class="dek">{t("room.writing.text")}</p>
+    </header>
+    {posts.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <a href={href(lang, `off-the-clock/writing/${slugOf(p.id)}`)}>
+              <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date, lang)}</time>
+              <span><span class="pt">{p.data.title}</span><span class="ex">{p.data.description}</span></span>
+              <span class="rt">{readingMinutes(p)} {t("writing.min")}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>

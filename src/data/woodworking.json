@@ -1,0 +1,71 @@
+[
+  {
+    "id": "walnut-box",
+    "order": 1,
+    "title": {
+      "en": "Walnut keepsake box",
+      "fr": "Boîte à souvenirs en noyer"
+    },
+    "when": {
+      "en": "Spring 2025",
+      "fr": "Printemps 2025"
+    },
+    "note": {
+      "en": "Placeholder piece. Hand-cut dovetails, oiled finish. Took three tries to get the lid right.",
+      "fr": "Pièce fictive. Queues d'aronde taillées à la main, finition à l'huile. Trois essais pour réussir le couvercle."
+    },
+    "photos": [
+      {
+        "tone": "ph-wood"
+      },
+      {
+        "tone": "ph-cherry"
+      }
+    ]
+  },
+  {
+    "id": "oak-shelf",
+    "order": 2,
+    "title": {
+      "en": "Oak wall shelf",
+      "fr": "Tablette murale en chêne"
+    },
+    "when": {
+      "en": "Winter 2024",
+      "fr": "Hiver 2024"
+    },
+    "note": {
+      "en": "Placeholder piece. Floating shelf with hidden brackets, for the plants that outgrew the windowsill.",
+      "fr": "Pièce fictive. Tablette flottante à fixations cachées, pour les plantes trop grandes pour le rebord de fenêtre."
+    },
+    "photos": [
+      {
+        "tone": "ph-oak"
+      }
+    ]
+  },
+  {
+    "id": "cherry-board",
+    "order": 3,
+    "title": {
+      "en": "Cherry serving board",
+      "fr": "Planche de service en cerisier"
+    },
+    "when": {
+      "en": "Autumn 2024",
+      "fr": "Automne 2024"
+    },
+    "note": {
+      "en": "Placeholder piece. One board, two coats of mineral oil, and a juice groove cut freehand.",
+      "fr": "Pièce fictive. Une planche, deux couches d'huile minérale et une rainure taillée à main levée."
+    },
+    "photos": [
+      {
+        "tone": "ph-cherry"
+      },
+      {
+        "tone": "ph-maple"
+      }
+    ]
+  }
+]

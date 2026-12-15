@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Crumbs from "../../../components/Crumbs.astro";
+import SciFiArt from "../../../components/SciFiArt.astro";
+import Lightbox from "../../../components/Lightbox.astro";
+import { href, langPaths, pick, useTranslations, type Lang } from "../../../i18n/ui";
+import { byOrder } from "../../../lib";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const visions = byOrder(await getCollection("visions"));
+---
+<Base lang={lang} title={t("room.visions")} description={t("room.visions.text")} active="off">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.visions") }]} />
+      <h1>{t("room.visions")}</h1>
+      <p class="dek">{t("room.visions.text")}</p>
+    </header>
+    {visions.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <div class="visions" data-gallery>
+        {visions.map(({ data }, i) => (
+          <figure class="photo">
+            <button type="button" aria-label={`${t("lightbox.open")}: ${pick(data.title, lang)}`}>
+              <div class="ph">
+                {data.src
+                  ? <img src={data.src} alt={pick(data.title, lang)} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                  : <SciFiArt art={data.art} label={pick(data.title, lang)} />}
+              </div>
+            </button>
+            <figcaption><b>{pick(data.title, lang)}</b>{pick(data.story, lang)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+  </div>
+  <Lightbox lang={lang} />
+</Base>

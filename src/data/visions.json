@@ -1,0 +1,80 @@
+[
+  {
+    "id": "ringed",
+    "order": 1,
+    "art": "ringed",
+    "title": {
+      "en": "Harbour at Kepler-22",
+      "fr": "Le port de Kepler-22"
+    },
+    "story": {
+      "en": "The last ferry leaves when the ring casts its shadow on the bay.",
+      "fr": "Le dernier traversier part quand l'anneau projette son ombre sur la baie."
+    }
+  },
+  {
+    "id": "towers",
+    "order": 2,
+    "art": "towers",
+    "title": {
+      "en": "Vertical gardens, 2190",
+      "fr": "Jardins verticaux, 2190"
+    },
+    "story": {
+      "en": "A city that grew upward once the rivers rose.",
+      "fr": "Une ville qui a poussé vers le haut quand les rivières ont monté."
+    }
+  },
+  {
+    "id": "portal",
+    "order": 3,
+    "art": "portal",
+    "title": {
+      "en": "The listening station",
+      "fr": "La station d'écoute"
+    },
+    "story": {
+      "en": "Built to hear one signal. It has been quiet for 300 years.",
+      "fr": "Construite pour capter un seul signal. Silence depuis 300 ans."
+    }
+  },
+  {
+    "id": "dunes",
+    "order": 4,
+    "art": "dunes",
+    "title": {
+      "en": "Dune cathedral",
+      "fr": "La cathédrale des dunes"
+    },
+    "story": {
+      "en": "Pilgrims cross the red sand to hear the wind play the spires.",
+      "fr": "Des pèlerins traversent le sable rouge pour entendre le vent jouer dans les flèches."
+    }
+  },
+  {
+    "id": "europa",
+    "order": 5,
+    "art": "europa",
+    "title": {
+      "en": "Night shift on Europa",
+      "fr": "Quart de nuit sur Europe"
+    },
+    "story": {
+      "en": "Under the ice, the lights never go out. Neither does the hum.",
+      "fr": "Sous la glace, les lumières ne s'éteignent jamais. Le bourdonnement non plus."
+    }
+  },
+  {
+    "id": "orchard",
+    "order": 6,
+    "art": "orchard",
+    "title": {
+      "en": "Orchard in orbit",
+      "fr": "Verger en orbite"
+    },
+    "story": {
+      "en": "Apples grow sideways when there is no down.",
+      "fr": "Les pommes poussent de côté quand il n'y a plus de bas."
+    }
+  }
+]

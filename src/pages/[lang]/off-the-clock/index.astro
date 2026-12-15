@@ -1,0 +1,52 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Crumbs from "../../../components/Crumbs.astro";
+import SciFiArt from "../../../components/SciFiArt.astro";
+import { href, langPaths, useTranslations, type Lang } from "../../../i18n/ui";
+import { site } from "../../../site.config";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const base = "off-the-clock";
+
+// Room order: Writing, Sci-fi visions, RAM, Woodworking (the book comes last, below)
+const rooms = [
+  { url: href(lang, `${base}/writing`), kicker: t("room.writing"), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
+  { url: href(lang, `${base}/visions`), kicker: t("room.visions"), title: t("room.visions.title"), text: t("room.visions.text"), art: "scifi" },
+  { url: href(lang, `${base}/ram`), kicker: t("room.ram.kicker"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
+  { url: href(lang, `${base}/woodworking`), kicker: t("room.wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
+];
+const BookTag = site.book ? "a" : "div";
+---
+<Base lang={lang} title={t("off.title")} description={t("off.dek")} active="off">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("nav.home"), href: href(lang) }, { label: t("off.title") }]} />
+      <h1>{t("off.title")}</h1>
+      <p class="dek">{t("off.dek")}</p>
+    </header>
+    <div class="hub">
+      {rooms.map((r) => (
+        <a class="tile" href={r.url}>
+          {r.art === "writing" && <div class="ph ph-writing" aria-hidden="true"><span>&ldquo;&nbsp;&rdquo;</span></div>}
+          {r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
+          {r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
+          {r.art === "wood" && <div class="ph ph-wood" aria-hidden="true"></div>}
+          <span class="kicker">{r.kicker}</span>
+          <h2>{r.title}</h2>
+          <p>{r.text}</p>
+        </a>
+      ))}
+    </div>
+    <BookTag class="book-room" href={site.book || undefined} rel={site.book ? "noopener" : undefined}>
+      <span class="spine" aria-hidden="true"></span>
+      <span>
+        <span class="kicker">{t("room.book")}</span>
+        <h2><i>Carried by tears</i></h2>
+        <p>{t("room.book.text")}</p>
+      </span>
+      <span class="out">{site.book ? t("room.book.out") : t("room.book.soon")}</span>
+    </BookTag>
+  </div>
+</Base>

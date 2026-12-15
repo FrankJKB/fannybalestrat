@@ -1,0 +1,63 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import { href, langPaths, useTranslations, type Lang } from "../../i18n/ui";
+import { getProjects, slugOf } from "../../lib";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const projects = await Promise.all(
+  (await getProjects(lang)).map(async (p) => ({ ...p, slug: slugOf(p.id), Content: (await render(p)).Content })),
+);
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+---
+<Base lang={lang} title={t("work.title")} description={t("work.dek")} active="work">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("nav.home"), href: href(lang) }, { label: t("work.title") }]} />
+      <h1>{t("work.title")}</h1>
+      <p class="dek">{t("work.dek")}</p>
+    </header>
+    <nav class="toc" aria-label={t("work.title")}>
+      {projects.map((p) => <a href={`#${p.slug}`}>{p.data.title}</a>)}
+    </nav>
+
+    {projects.map(({ data, slug, Content }, i) => (
+      <article class:list={["project", { short: data.short }]} id={slug} aria-labelledby={`${slug}-t`}>
+        <span class="num">No. {String(i + 1).padStart(2, "0")}</span>
+        <h2 id={`${slug}-t`}>
+          {data.title}
+          {data.status && <span class="status">{t(`status.${data.status}`)}</span>}
+        </h2>
+        <p class="dek">{data.dek}</p>
+        <dl class="meta">
+          <div><dt class="kicker">{t("work.role")}</dt><dd>{data.role}</dd></div>
+          <div><dt class="kicker">{t("work.year")}</dt><dd>{data.year}</dd></div>
+          <div><dt class="kicker">{t("work.type")}</dt><dd>{data.type}</dd></div>
+          <div><dt class="kicker">{t("work.stack")}</dt><dd><ul class="tags">{data.stack.map((s) => <li class="tag">{s}</li>)}</ul></dd></div>
+        </dl>
+        <div class="project-body">
+          <figure style="margin:0">
+            <div class="shot">
+              <div class="chrome" aria-hidden="true"><span></span><span></span><span></span></div>
+              <Image src={data.image} alt={data.imageAlt} width={1200} />
+            </div>
+            <figcaption>{data.caption}</figcaption>
+          </figure>
+          <div class="prose">
+            <Content />
+            {(data.site || data.source) && (
+              <div class="links">
+                {data.site && <a class="btn" href={data.site} rel="noopener">{t("work.visit")} <Fragment set:html={arrow} /></a>}
+                {data.source && <a class="btn ghost" href={data.source} rel="noopener">{t("work.source")}</a>}
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>
