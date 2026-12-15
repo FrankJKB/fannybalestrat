@@ -1,0 +1,16 @@
+---
+/**
+ * A photo, or a soft gradient placeholder until the real photo is uploaded.
+ * `tone` is a placeholder class (g1–g8, ph-wood, ph-oak…).
+ */
+interface Props { src?: string; tone?: string; ratio?: string; alt: string; class?: string; eager?: boolean }
+const { src, tone = "g1", ratio, alt, class: cls, eager = false } = Astro.props;
+const style = ratio ? `aspect-ratio:${ratio}` : undefined;
+---
+{src ? (
+  <div class:list={["ph", cls]} style={style}>
+    <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+  </div>
+) : (
+  <div class:list={["ph", tone, cls]} style={style} role="img" aria-label={alt}></div>
+)}

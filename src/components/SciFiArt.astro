@@ -1,0 +1,14 @@
+---
+/** Placeholder sci-fi artwork, used until real images are uploaded. */
+interface Props { art: string; label: string }
+const { art, label } = Astro.props;
+const shapes: Record<string, string> = {
+  ringed: '<rect width="300" height="300" fill="#121628"/><circle cx="190" cy="120" r="60" fill="#e6a86f"/><ellipse cx="190" cy="120" rx="110" ry="16" fill="none" stroke="#f5d6b3" stroke-width="2" opacity=".7"/><path d="M0 230 L80 210 L150 225 L220 200 L300 220 V300 H0Z" fill="#070912"/>',
+  towers: '<rect width="300" height="300" fill="#0f2427"/><circle cx="80" cy="80" r="26" fill="#d9e8e3"/><rect x="120" y="120" width="34" height="180" fill="#2f6a69"/><rect x="160" y="80" width="40" height="220" fill="#3f8a86"/><rect x="206" y="150" width="28" height="150" fill="#24504f"/><rect x="60" y="180" width="50" height="120" fill="#1c3e3e"/>',
+  portal: '<rect width="300" height="300" fill="#1a1426"/><g fill="none" stroke="#b9a6e6"><circle cx="150" cy="150" r="30" stroke-width="3"/><circle cx="150" cy="150" r="60" stroke-width="2" opacity=".7"/><circle cx="150" cy="150" r="95" stroke-width="1.5" opacity=".45"/><circle cx="150" cy="150" r="135" stroke-width="1" opacity=".25"/></g><circle cx="150" cy="150" r="12" fill="#f0e6ff"/>',
+  dunes: '<rect width="300" height="300" fill="#2a1612"/><circle cx="230" cy="70" r="22" fill="#f6d2a4"/><path d="M110 260 L130 120 L150 60 L170 120 L190 260Z" fill="#7a3b2a"/><path d="M60 260 L75 170 L90 260Z M210 260 L225 160 L240 260Z" fill="#5c2b1f"/><path d="M0 250 Q75 225 150 250 T300 245 V300 H0Z" fill="#c9673e"/>',
+  europa: '<rect width="300" height="300" fill="#08121c"/><path d="M0 0 H300 V90 Q150 120 0 90Z" fill="#cfe3ee" opacity=".9"/><g fill="#f2c46b"><rect x="70" y="190" width="10" height="10"/><rect x="100" y="175" width="10" height="10"/><rect x="190" y="200" width="10" height="10"/><rect x="220" y="182" width="10" height="10"/></g><path d="M40 300 V210 L90 170 L140 210 V300Z M160 300 V215 L210 180 L260 215 V300Z" fill="#14283a"/>',
+  orchard: '<rect width="300" height="300" fill="#10180f"/><circle cx="150" cy="150" r="110" fill="none" stroke="#4f6b45" stroke-width="18"/><g fill="#d95f43"><circle cx="150" cy="40" r="8"/><circle cx="260" cy="150" r="8"/><circle cx="150" cy="260" r="8"/><circle cx="40" cy="150" r="8"/><circle cx="228" cy="72" r="7"/><circle cx="72" cy="228" r="7"/></g><circle cx="150" cy="150" r="24" fill="#e9f0d8"/>',
+};
+---
+<svg viewBox="0 0 300 300" role="img" aria-label={label} set:html={shapes[art] ?? shapes.ringed}></svg>

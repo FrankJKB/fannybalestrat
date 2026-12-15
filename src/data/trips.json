@@ -1,0 +1,290 @@
+[
+  {
+    "id": "lisbon",
+    "title": {
+      "en": "Lisbon, in late light",
+      "fr": "Lisbonne, en fin de journée"
+    },
+    "country": {
+      "en": "Portugal",
+      "fr": "Portugal"
+    },
+    "date": "2025-10",
+    "intro": {
+      "en": "Placeholder trip. Ten days of steep streets, yellow trams and the kind of evening light that makes you stop mid-sentence.",
+      "fr": "Voyage fictif. Dix jours de rues en pente, de trams jaunes et de lumière du soir qui vous coupe la parole."
+    },
+    "cover": {
+      "tone": "g1",
+      "ratio": "4/5"
+    },
+    "photos": [
+      {
+        "tone": "g1",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Tram 28 at dusk",
+          "fr": "Le tram 28 au crépuscule"
+        }
+      },
+      {
+        "tone": "g2",
+        "ratio": "3/2",
+        "caption": {
+          "en": "The Tagus from Alfama",
+          "fr": "Le Tage depuis l'Alfama"
+        }
+      },
+      {
+        "tone": "g3",
+        "ratio": "1/1",
+        "caption": {
+          "en": "Tiles, warm afternoon",
+          "fr": "Azulejos, après-midi chaud"
+        }
+      },
+      {
+        "tone": "g4",
+        "ratio": "2/3",
+        "caption": {
+          "en": "Garden in Estrela",
+          "fr": "Jardin à Estrela"
+        }
+      },
+      {
+        "tone": "g5",
+        "ratio": "3/2",
+        "caption": {
+          "en": "Blue hour, Belém",
+          "fr": "Heure bleue, Belém"
+        }
+      },
+      {
+        "tone": "g6",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Laundry and limestone",
+          "fr": "Linge et calcaire"
+        }
+      },
+      {
+        "tone": "g7",
+        "ratio": "16/10",
+        "caption": {
+          "en": "Last sun on the bridge",
+          "fr": "Dernier soleil sur le pont"
+        }
+      },
+      {
+        "tone": "g8",
+        "ratio": "3/4",
+        "caption": {
+          "en": "Morning, Cais do Sodré",
+          "fr": "Matin, Cais do Sodré"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kyoto",
+    "title": {
+      "en": "Kyoto, slowly",
+      "fr": "Kyoto, lentement"
+    },
+    "country": {
+      "en": "Japan",
+      "fr": "Japon"
+    },
+    "date": "2025-04",
+    "intro": {
+      "en": "Placeholder trip. Temples, side streets and far too much matcha.",
+      "fr": "Voyage fictif. Des temples, des ruelles et beaucoup trop de matcha."
+    },
+    "cover": {
+      "tone": "g4",
+      "ratio": "4/5"
+    },
+    "photos": [
+      {
+        "tone": "g4",
+        "ratio": "2/3",
+        "caption": {
+          "en": "Kyoto, photo 1",
+          "fr": "Kyoto, photo 1"
+        }
+      },
+      {
+        "tone": "g5",
+        "ratio": "3/2",
+        "caption": {
+          "en": "Kyoto, photo 2",
+          "fr": "Kyoto, photo 2"
+        }
+      },
+      {
+        "tone": "g6",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Kyoto, photo 3",
+          "fr": "Kyoto, photo 3"
+        }
+      },
+      {
+        "tone": "g7",
+        "ratio": "16/10",
+        "caption": {
+          "en": "Kyoto, photo 4",
+          "fr": "Kyoto, photo 4"
+        }
+      },
+      {
+        "tone": "g8",
+        "ratio": "3/4",
+        "caption": {
+          "en": "Kyoto, photo 5",
+          "fr": "Kyoto, photo 5"
+        }
+      },
+      {
+        "tone": "g1",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Kyoto, photo 6",
+          "fr": "Kyoto, photo 6"
+        }
+      }
+    ]
+  },
+  {
+    "id": "iceland",
+    "title": {
+      "en": "The ring road",
+      "fr": "La route circulaire"
+    },
+    "country": {
+      "en": "Iceland",
+      "fr": "Islande"
+    },
+    "date": "2024-08",
+    "intro": {
+      "en": "Placeholder trip. One road, around one island, in one very long day of summer light.",
+      "fr": "Voyage fictif. Une route, autour d'une île, sous la lumière sans fin de l'été."
+    },
+    "cover": {
+      "tone": "g8",
+      "ratio": "4/5"
+    },
+    "photos": [
+      {
+        "tone": "g8",
+        "ratio": "3/4",
+        "caption": {
+          "en": "Iceland, photo 1",
+          "fr": "Islande, photo 1"
+        }
+      },
+      {
+        "tone": "g1",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Iceland, photo 2",
+          "fr": "Islande, photo 2"
+        }
+      },
+      {
+        "tone": "g2",
+        "ratio": "3/2",
+        "caption": {
+          "en": "Iceland, photo 3",
+          "fr": "Islande, photo 3"
+        }
+      },
+      {
+        "tone": "g3",
+        "ratio": "1/1",
+        "caption": {
+          "en": "Iceland, photo 4",
+          "fr": "Islande, photo 4"
+        }
+      },
+      {
+        "tone": "g4",
+        "ratio": "2/3",
+        "caption": {
+          "en": "Iceland, photo 5",
+          "fr": "Islande, photo 5"
+        }
+      },
+      {
+        "tone": "g5",
+        "ratio": "3/2",
+        "caption": {
+          "en": "Iceland, photo 6",
+          "fr": "Islande, photo 6"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oaxaca",
+    "title": {
+      "en": "Oaxaca colours",
+      "fr": "Les couleurs d'Oaxaca"
+    },
+    "country": {
+      "en": "Mexico",
+      "fr": "Mexique"
+    },
+    "date": "2024-02",
+    "intro": {
+      "en": "Placeholder trip. Markets, murals and mole.",
+      "fr": "Voyage fictif. Des marchés, des murales et du mole."
+    },
+    "cover": {
+      "tone": "g7",
+      "ratio": "4/5"
+    },
+    "photos": [
+      {
+        "tone": "g7",
+        "ratio": "16/10",
+        "caption": {
+          "en": "Oaxaca, photo 1",
+          "fr": "Oaxaca, photo 1"
+        }
+      },
+      {
+        "tone": "g8",
+        "ratio": "3/4",
+        "caption": {
+          "en": "Oaxaca, photo 2",
+          "fr": "Oaxaca, photo 2"
+        }
+      },
+      {
+        "tone": "g1",
+        "ratio": "4/5",
+        "caption": {
+          "en": "Oaxaca, photo 3",
+          "fr": "Oaxaca, photo 3"
+        }
+      },
+      {
+        "tone": "g2",
+        "ratio": "3/2",
+        "caption": {
+          "en": "Oaxaca, photo 4",
+          "fr": "Oaxaca, photo 4"
+        }
+      },
+      {
+        "tone": "g3",
+        "ratio": "1/1",
+        "caption": {
+          "en": "Oaxaca, photo 5",
+          "fr": "Oaxaca, photo 5"
+        }
+      }
+    ]
+  }
+]

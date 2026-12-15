@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { href, langPaths, useTranslations, type Lang } from "../../i18n/ui";
+import { getProjects, byOrder } from "../../lib";
+import { site } from "../../site.config";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+
+const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(0, 3);
+const certs = byOrder(await getCollection("certifications"));
+const skills = [
+  { title: t("skills.core"), items: ["Angular", "TypeScript", "JavaScript", "RxJS", "HTML & CSS"] },
+  { title: t("skills.also"), items: ["Java", "Spring Boot", "REST APIs", "MySQL", "Docker"] },
+  { title: t("skills.ways"), items: lang === "fr" ? ["Agile", "Revue de code", "Accessibilité", "Design responsive"] : ["Agile", "Code review", "Accessibility", "Responsive design"] },
+];
+/** Drop a portrait in /public and set its path here, e.g. "/fanny.jpg" */
+const portrait = "";
+---
+<Base lang={lang} active="home">
+  <section class="wrap" aria-labelledby="hero-title">
+    <div class="hero">
+      <h1 id="hero-title" data-lines={JSON.stringify([t("hero.line1"), t("hero.line2")])}>
+        <span class="sr-only">{t("hero.line1")} {t("hero.line2")}</span>
+        <span aria-hidden="true"><span id="tw1">{t("hero.line1")}</span><span class="caret" id="caret1" hidden></span></span>
+        <span class="line2" aria-hidden="true"><span id="tw2">{t("hero.line2")}</span><span class="caret" id="caret2" hidden></span></span>
+      </h1>
+    </div>
+    <p class="intro">{t("hero.intro")}</p>
+    <div class="hero-meta kicker">{t("hero.meta").map((m) => <span>{m}</span>)}</div>
+  </section>
+
+  <section class="wrap home-sec" id="about" aria-labelledby="about-title">
+    <div class="sec-head"><h2 id="about-title">{t("about.title")}</h2></div>
+    <div class="about">
+      <figure class="portrait">
+        {portrait ? <img src={portrait} alt="Fanny Balestrat" /> : (
+          <>
+            <span class="mono" aria-hidden="true">FB</span>
+            <figcaption>{t("about.photo")}</figcaption>
+          </>
+        )}
+      </figure>
+      <div>
+        <h3 class="about-heading">{t("about.heading")}</h3>
+        <div class="prose">{t("about.bio").map((p) => <p>{p}</p>)}</div>
+        <div class="skills">
+          {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
+        </div>
+        {site.cv ? (
+          <a class="btn" href={site.cv} download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            {t("cv.download")}
+          </a>
+        ) : <span class="btn disabled">{t("cv.soon")}</span>}
+
+        <div class="certs">
+          <h3 class="kicker">{t("certs.title")}</h3>
+          <ul>
+            {certs.map((c) => <li><span class="c-name">{c.data.name}</span><span class="c-meta">{c.data.issuer} · {c.data.year}</span></li>)}
+          </ul>
+          {site.credly
+            ? <a class="c-link" href={site.credly} rel="noopener">{t("certs.credly")} ↗</a>
+            : <span class="c-link">{t("certs.credlySoon")}</span>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap home-sec" aria-labelledby="work-title">
+    <div class="sec-head"><h2 id="work-title">{t("home.work")}</h2><a href={href(lang, "work")}>{t("home.allWork")}</a></div>
+    <div class="cards">
+      {featured.map((p, i) => (
+        <a class="card" href={`${href(lang, "work")}#${p.id.split("/")[1]}`}>
+          <div class="thumb"><Image src={p.data.image} alt={p.data.imageAlt} width={800} /></div>
+          <span class="num">No. {String(i + 1).padStart(2, "0")}</span>
+          <h3>{p.data.title}</h3>
+          <p>{p.data.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Typewriter: the full text is in the HTML (works without JavaScript); this replays it letter by letter.
+  const h1 = document.getElementById("hero-title");
+  const tw1 = document.getElementById("tw1"), tw2 = document.getElementById("tw2");
+  const c1 = document.getElementById("caret1"), c2 = document.getElementById("caret2");
+  if (h1 && tw1 && tw2 && c1 && c2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const lines: string[] = JSON.parse(h1.dataset.lines ?? "[]");
+    const els = [tw1, tw2];
+    tw1.textContent = ""; tw2.textContent = ""; c1.hidden = false;
+    let li = 0, ci = 0;
+    const step = () => {
+      const line = lines[li];
+      if (ci <= line.length) {
+        els[li].textContent = line.slice(0, ci++);
+        setTimeout(step, li === 0 ? 85 : 32 + Math.random() * 30);
+      } else if (li === 0) {
+        li = 1; ci = 0; c1.hidden = true; c2.hidden = false;
+        setTimeout(step, 450);
+      } else c2.classList.add("done");
+    };
+    step();
+  }
+</script>
