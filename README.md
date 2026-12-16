@@ -28,7 +28,7 @@ Edited at **/admin/** (stored in Cloudflare D1, photos and files in R2):
 | --- | --- |
 | Portrait, CV (PDF), Credly and Amazon links, certifications | Profile |
 | Blog posts (Markdown, EN and FR, drafts) | Writing |
-| Sci-fi images | Sci-fi visions |
+| Sci-fi images and their descriptions | SciFi Visions |
 | RAM trips and their photos, captions, cover | RAM trips |
 | Woodworking pieces | Woodworking |
 

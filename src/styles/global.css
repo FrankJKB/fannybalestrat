@@ -78,7 +78,7 @@
   .nav a:hover, .nav a[aria-current] { color: var(--ink); }
   .nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); }
   /* "Off the clock" is deliberately faint: you have to look for it */
-  .off-link { display: none; font: italic 300 .875rem/1.2 var(--font-serif); color: var(--faint); opacity: .5; text-decoration: none; letter-spacing: .02em; transition: opacity .3s, color .3s; }
+  .off-link { display: none; font: italic 300 1rem/1.2 var(--font-serif); color: var(--faint); opacity: .5; text-decoration: none; letter-spacing: .02em; transition: opacity .3s, color .3s; }
   .off-link:hover, .off-link:focus-visible, .off-link[aria-current] { opacity: 1; color: var(--ink); }
   .tools { display: flex; align-items: baseline; gap: var(--s-2); }
   .lang { display: inline-flex; align-items: baseline; font: 500 .75rem/1 var(--font-sans); letter-spacing: .08em; }
@@ -310,7 +310,17 @@
   .visions .photo { margin: 0; }
   .visions .ph { aspect-ratio: 1; }
   .visions figcaption { font: italic 400 1rem/1.5 var(--font-serif); color: var(--muted); margin-top: var(--s-3); }
-  .visions figcaption b { display: block; font: 500 .75rem/1.6 var(--font-sans); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  .dek-wide { max-width: none; }
+  .insta { margin: var(--s-4) 0 0; font-size: .875rem; color: var(--muted); }
+  .pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-4); margin-top: var(--s-16); padding-top: var(--s-6); border-top: 1px solid var(--rule); font-size: .9375rem; }
+  .pagination .step { white-space: nowrap; }
+  .pagination .next { text-align: right; }
+  .pagination a { text-decoration: none; }
+  .pagination a:hover { color: var(--accent); }
+  .pagination ol { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+  .pagination li > * { display: inline-block; min-width: 2.25rem; padding: var(--s-1) var(--s-2); text-align: center; }
+  .pagination [aria-current] { color: var(--ink); border-bottom: 1px solid currentColor; }
+  .pagination ol a { color: var(--muted); }
 
   /* ---------- Woodworking ---------- */
   .pieces { display: grid; gap: var(--s-16); }

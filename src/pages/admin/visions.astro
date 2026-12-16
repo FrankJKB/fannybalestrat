@@ -13,14 +13,14 @@ const res = await handleActions(Astro, {
     const d = await db();
     let pos = await nextPosition("visions");
     for (const img of imgs) {
-      await d.prepare("INSERT INTO visions (key, thumb_key, width, height, title_en, title_fr, position) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(img.key, img.thumb, img.width, img.height, imgs.length === 1 ? str(f, "title_en", 200) || "Untitled" : "Untitled", imgs.length === 1 ? str(f, "title_fr", 200) : "", pos++).run();
+      await d.prepare("INSERT INTO visions (key, thumb_key, width, height, title_en, title_fr, story_en, story_fr, position) VALUES (?, ?, ?, ?, '', '', ?, ?, ?)")
+        .bind(img.key, img.thumb, img.width, img.height, imgs.length === 1 ? str(f, "story_en", 2000) : "", imgs.length === 1 ? str(f, "story_fr", 2000) : "", pos++).run();
     }
-    return imgs.length === 1 ? "Image added" : `${imgs.length} images added: give them titles below`;
+    return imgs.length === 1 ? "Image added" : `${imgs.length} images added: add their descriptions below`;
   },
   save: async (f) => {
-    await (await db()).prepare("UPDATE visions SET title_en = ?, title_fr = ?, story_en = ?, story_fr = ? WHERE id = ?")
-      .bind(str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "story_en", 2000), str(f, "story_fr", 2000), num(f, "id")).run();
+    await (await db()).prepare("UPDATE visions SET story_en = ?, story_fr = ? WHERE id = ?")
+      .bind(str(f, "story_en", 2000), str(f, "story_fr", 2000), num(f, "id")).run();
   },
   delete: async (f) => {
     const d = await db();
@@ -35,17 +35,17 @@ const res = await handleActions(Astro, {
 if (res) return res;
 const visions = await listVisions();
 ---
-<Admin title="Sci-fi visions" section="visions/">
+<Admin title="SciFi Visions" section="visions/">
   <section class="card-box">
     <h2 style="margin-top:0">Add images</h2>
     <form method="post" enctype="multipart/form-data" data-upload class="fields">
       <input type="hidden" name="_action" value="add" />
       <label>Images <input type="file" name="file" accept="image/*" multiple data-image required /></label>
       <div class="fields two">
-        <label>Title (English) <input type="text" name="title_en" /></label>
-        <label>Titre (français) <input type="text" name="title_fr" /></label>
+        <label>Description (English) <textarea name="story_en"></textarea></label>
+        <label>Description (français) <textarea name="story_fr"></textarea></label>
       </div>
-      <p class="hint" style="margin:0">Titles here apply when you add one image. With several, each starts as “Untitled” and you edit them below.</p>
+      <p class="hint" style="margin:0">Descriptions here apply when you add one image. With several, add each one's description below.</p>
       <div><button>Upload</button></div>
     </form>
   </section>
@@ -57,15 +57,13 @@ const visions = await listVisions();
         <input type="hidden" name="id" value={v.id} />
         {v.key ? <img class="th" src={mediaUrl(v.thumb_key ?? v.key)} alt="" /> : <div class="ph" style="width:7rem;aspect-ratio:1"><SciFiArt art={v.art ?? "ringed"} label="" /></div>}
         <div class="fields two">
-          <label>Title (English) <input type="text" name="title_en" value={v.title_en} /></label>
-          <label>Titre (français) <input type="text" name="title_fr" value={v.title_fr} /></label>
-          <label>Story (English) <textarea name="story_en">{v.story_en}</textarea></label>
-          <label>Histoire (français) <textarea name="story_fr">{v.story_fr}</textarea></label>
+          <label>Description (English) <textarea name="story_en">{v.story_en}</textarea></label>
+          <label>Description (français) <textarea name="story_fr">{v.story_fr}</textarea></label>
           <div class="row-actions" style="grid-column:1/-1;margin:0">
             <button name="_action" value="save" class="small">Save</button>
             {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
             {i < visions.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
-            <button name="_action" value="delete" class="danger small" data-confirm={`Delete “${v.title_en}”?`}>Delete</button>
+            <button name="_action" value="delete" class="danger small" data-confirm="Delete this image?">Delete</button>
           </div>
         </div>
       </form>

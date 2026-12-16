@@ -117,6 +117,14 @@ export async function listVisions() {
   return (await (await db()).prepare("SELECT * FROM visions ORDER BY position, id").all<Vision>()).results;
 }
 
+/** One page of visions, plus the total count for the page links */
+export async function listVisionsPage(page: number, perPage: number) {
+  const d = await db();
+  const total = (await d.prepare("SELECT COUNT(*) AS n FROM visions").first<{ n: number }>())?.n ?? 0;
+  const items = (await d.prepare("SELECT * FROM visions ORDER BY position, id LIMIT ? OFFSET ?").bind(perPage, (page - 1) * perPage).all<Vision>()).results;
+  return { items, total };
+}
+
 export async function listPieces() {
   return (await (await db()).prepare("SELECT * FROM pieces ORDER BY position, id").all<Piece>()).results;
 }
