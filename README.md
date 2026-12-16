@@ -1,38 +1,49 @@
 # fannybalestrat.com
 
-Personal site of Fanny Balestrat, built with [Astro](https://astro.build) and Tailwind CSS, hosted on Cloudflare Pages.
+Personal site of Fanny Balestrat, built with [Astro](https://astro.build) and Tailwind CSS, hosted on Cloudflare Workers.
 
 - English at `/en/` (default) and French at `/fr/`; `/` redirects to `/en/`.
 - Light and dark themes (follows the system setting until you pick one).
+- An admin at `/admin/` to add photos, posts and profile details, locked behind Cloudflare Access.
 
 ## Run it
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # static site in dist/
+npm run dev      # http://localhost:4321, admin at http://localhost:4321/admin/
+npm run build    # production build in .cloudflare/output/
 ```
 
-Cloudflare Pages settings: build command `npm run build`, output folder `dist`.
+Locally the admin needs no login and starts with sample content. The database and photos you add
+locally are kept on your computer only (in `.wrangler/`, or in the folder named by `CF_STATE_DIR`
+if the project path is very long on Windows).
+
+Deploying and the one-time Cloudflare setup are described in [docs/admin-setup.md](docs/admin-setup.md).
 
 ## Where things live
 
+Edited at **/admin/** (stored in Cloudflare D1, photos and files in R2):
+
+| What | Admin page |
+| --- | --- |
+| Portrait, CV (PDF), Credly and Amazon links, certifications | Profile |
+| Blog posts (Markdown, EN and FR, drafts) | Writing |
+| Sci-fi images | Sci-fi visions |
+| RAM trips and their photos, captions, cover | RAM trips |
+| Woodworking pieces | Woodworking |
+
+Edited in the code:
+
 | What | File |
 | --- | --- |
-| LinkedIn, Credly, book and CV links | `src/site.config.ts` (empty = "coming soon") |
+| Name and LinkedIn link | `src/site.config.ts` |
 | All interface text, EN and FR (intro, bio, menu…) | `src/i18n/ui.ts` |
-| Skills and portrait | `src/pages/[lang]/index.astro` |
+| Skills | `src/pages/[lang]/index.astro` |
 | Projects (one file per project and language) | `src/content/projects/en/*.md`, `src/content/projects/fr/*.md` |
 | Project screenshots | `src/assets/projects/` |
-| Blog posts | `src/content/writing/en/*.md`, `src/content/writing/fr/*.md` |
-| RAM trips and photos | `src/data/trips.json` |
-| Sci-fi visions | `src/data/visions.json` |
-| Woodworking pieces | `src/data/woodworking.json` |
-| Certifications | `src/data/certifications.json` |
 | Colours, fonts, layout | `src/styles/global.css` |
+| Database tables | `src/server/schema.ts` |
+| Sample content used only by `npm run dev` | `src/server/sample/` |
 
-Photos that have no `src` yet show a soft gradient placeholder.
-To link the English and French versions of a blog post, give both the same `translation:` value.
-
-Everything under Off the clock is placeholder content for now. A separate admin (Cloudflare D1 + R2,
-protected by Cloudflare Access) will let photos and posts be added from the site itself.
+Work and the project pages are built once at deploy time. Home and Off the clock are rendered on each
+visit, so admin changes appear right away.

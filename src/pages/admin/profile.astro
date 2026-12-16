@@ -1,0 +1,143 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { db, deleteFiles, getSettings, listCerts, mediaUrl, move, nextPosition, storeFile } from "../../server/db";
+import { handleActions, num, str, url } from "../../server/admin";
+
+export const prerender = false;
+
+const setSetting = async (key: string, value: string) =>
+  (await db()).prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(key, value).run();
+
+const res = await handleActions(Astro, {
+  links: async (f) => {
+    await setSetting("credly", url(f, "credly"));
+    await setSetting("book", url(f, "book"));
+    return "Links saved";
+  },
+  portrait: async (f) => {
+    const old = (await getSettings()).portrait;
+    const [file] = f.getAll("file");
+    const key = await storeFile(file, "profile");
+    if (!key) throw new Error("Choose a photo first.");
+    await setSetting("portrait", key); // (the small thumbnail the browser also sends is not needed here)
+    await deleteFiles(old);
+    return "Portrait updated";
+  },
+  removePortrait: async () => {
+    await deleteFiles((await getSettings()).portrait);
+    await setSetting("portrait", "");
+    return "Portrait removed";
+  },
+  cv: async (f) => {
+    const old = (await getSettings()).cv;
+    const key = await storeFile(f.get("cv"), "cv", "pdf");
+    if (!key) throw new Error("Choose a PDF first.");
+    await setSetting("cv", key);
+    await deleteFiles(old);
+    return "CV updated";
+  },
+  removeCv: async () => {
+    await deleteFiles((await getSettings()).cv);
+    await setSetting("cv", "");
+    return "CV removed";
+  },
+  addCert: async (f) => {
+    const name = str(f, "name", 200);
+    if (!name) throw new Error("A certification needs a name.");
+    const pos = await nextPosition("certifications");
+    await (await db()).prepare("INSERT INTO certifications (name, issuer, year, position) VALUES (?, ?, ?, ?)").bind(name, str(f, "issuer", 200), str(f, "year", 20), pos).run();
+    return "Certification added";
+  },
+  saveCert: async (f) => {
+    await (await db()).prepare("UPDATE certifications SET name = ?, issuer = ?, year = ? WHERE id = ?").bind(str(f, "name", 200), str(f, "issuer", 200), str(f, "year", 20), num(f, "id")).run();
+  },
+  deleteCert: async (f) => {
+    await (await db()).prepare("DELETE FROM certifications WHERE id = ?").bind(num(f, "id")).run();
+    return "Certification deleted";
+  },
+  upCert: async (f) => { await move("certifications", num(f, "id")!, -1); return "Moved"; },
+  downCert: async (f) => { await move("certifications", num(f, "id")!, 1); return "Moved"; },
+});
+if (res) return res;
+
+const [s, certs] = await Promise.all([getSettings(), listCerts()]);
+---
+<Admin title="Profile" section="profile/">
+  <section class="card-box">
+    <h2 style="margin-top:0">Portrait</h2>
+    <div class="item" style="border:0;padding:0">
+      {s.portrait ? <img class="th" src={mediaUrl(s.portrait)} alt="Current portrait" /> : <div class="ph g3" aria-label="No portrait yet"></div>}
+      <div>
+        <form method="post" enctype="multipart/form-data" data-upload>
+          <input type="hidden" name="_action" value="portrait" />
+          <label>New photo <input type="file" name="file" accept="image/*" data-image required /></label>
+          <p class="hint">Shown in About on the home page, cropped to a 4:5 portrait. Resized in your browser before upload.</p>
+          <div class="row-actions">
+            <button>Upload portrait</button>
+          </div>
+        </form>
+        {s.portrait && (
+          <form method="post" class="row-actions">
+            <input type="hidden" name="_action" value="removePortrait" />
+            <button class="danger small" data-confirm="Remove the portrait?">Remove</button>
+          </form>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="card-box">
+    <h2 style="margin-top:0">CV</h2>
+    <p>{s.cv ? <a href={mediaUrl(s.cv)} target="_blank" rel="noopener">Current CV (PDF) ↗</a> : <span class="muted">No CV yet: the button on the site says “coming soon”.</span>}</p>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_action" value="cv" />
+      <label>PDF file <input type="file" name="cv" accept="application/pdf" required /></label>
+      <div class="row-actions"><button>Upload CV</button></div>
+    </form>
+    {s.cv && (
+      <form method="post" class="row-actions">
+        <input type="hidden" name="_action" value="removeCv" />
+        <button class="danger small" data-confirm="Remove the CV?">Remove</button>
+      </form>
+    )}
+  </section>
+
+  <section class="card-box">
+    <h2 style="margin-top:0">Links</h2>
+    <form method="post" class="fields">
+      <input type="hidden" name="_action" value="links" />
+      <label>Credly profile <input type="url" name="credly" value={s.credly} placeholder="https://www.credly.com/users/…" /></label>
+      <label>“Carried by tears” on Amazon <input type="url" name="book" value={s.book} placeholder="https://www.amazon.ca/…" /></label>
+      <p class="hint" style="margin:0">Leave a link empty to show “coming soon”.</p>
+      <div><button>Save links</button></div>
+    </form>
+  </section>
+
+  <section class="card-box">
+    <h2 style="margin-top:0">Certifications</h2>
+    <div class="items">
+      {certs.map((c, i) => (
+        <form method="post" class="fields three" style="align-items:end;border-bottom:1px solid var(--rule);padding-bottom:var(--s-4)">
+          <input type="hidden" name="id" value={c.id} />
+          <label>Name <input type="text" name="name" value={c.name} required /></label>
+          <label>Issuer <input type="text" name="issuer" value={c.issuer} /></label>
+          <label>Year <input type="text" name="year" value={c.year} /></label>
+          <div class="row-actions" style="grid-column:1/-1;margin:0">
+            <button name="_action" value="saveCert" class="small">Save</button>
+            {i > 0 && <button name="_action" value="upCert" class="ghost small" aria-label="Move up">↑</button>}
+            {i < certs.length - 1 && <button name="_action" value="downCert" class="ghost small" aria-label="Move down">↓</button>}
+            <button name="_action" value="deleteCert" class="danger small" data-confirm={`Delete “${c.name}”?`}>Delete</button>
+          </div>
+        </form>
+      ))}
+    </div>
+    <h3 style="margin-top:var(--s-8)">Add one</h3>
+    <form method="post" class="fields three" style="align-items:end">
+      <input type="hidden" name="_action" value="addCert" />
+      <label>Name <input type="text" name="name" required /></label>
+      <label>Issuer <input type="text" name="issuer" /></label>
+      <label>Year <input type="text" name="year" /></label>
+      <div><button>Add certification</button></div>
+    </form>
+  </section>
+</Admin>

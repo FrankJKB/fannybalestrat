@@ -1,0 +1,56 @@
+[
+  {
+    "lang": "en",
+    "slug": "deleting-code",
+    "title": "The quiet joy of deleting code",
+    "description": "On refactors, and the relief of fewer lines.",
+    "date": "2025-11-02",
+    "translation": "deleting-code",
+    "body": "*Placeholder post. Replace it with your own writing.*\n\nThere is a particular feeling that comes at the end of a good refactor. The tests are green, the diff is mostly red, and the thing still works. Nobody will notice. That's the point.\n\n## Less, but on purpose\n\nEvery line of code is something someone has to read later. Usually that someone is me, three months from now, with no memory of why any of it exists.\n\n> The best code is the code you didn't have to write. The second best is the code you got to delete.\n\nAnd then the post ends, and there's a link to the next one.\n"
+  },
+  {
+    "lang": "en",
+    "slug": "dovetails",
+    "title": "What a dovetail taught me about pull requests",
+    "description": "Patience, marking gauges, and review culture.",
+    "date": "2025-09-14",
+    "translation": "dovetails",
+    "body": "*Placeholder post. Replace it with your own writing.*\n\nMeasure twice, cut once. It turns out the same rule works for code review.\n"
+  },
+  {
+    "lang": "en",
+    "slug": "packing-light",
+    "title": "Packing light: a camera, one lens",
+    "description": "Why constraints make better travel photos.",
+    "date": "2025-03-08",
+    "translation": "packing-light",
+    "body": "*Placeholder post. Replace it with your own writing.*\n\nOne lens means you move your feet instead of the zoom ring.\n"
+  },
+  {
+    "lang": "fr",
+    "slug": "queues-d-aronde",
+    "title": "Ce qu'une queue d'aronde m'a appris sur les pull requests",
+    "description": "Patience, trusquins et culture de la revue de code.",
+    "date": "2025-09-14",
+    "translation": "dovetails",
+    "body": "*Texte fictif. Remplacez-le par vos propres écrits.*\n\nMesurer deux fois, couper une fois. La même règle vaut pour la revue de code.\n"
+  },
+  {
+    "lang": "fr",
+    "slug": "supprimer-du-code",
+    "title": "Le plaisir discret de supprimer du code",
+    "description": "Sur les refactorisations, et le soulagement d'avoir moins de lignes.",
+    "date": "2025-11-02",
+    "translation": "deleting-code",
+    "body": "*Texte fictif. Remplacez-le par vos propres écrits.*\n\nIl y a un sentiment particulier à la fin d'une bonne refactorisation. Les tests sont verts, le diff est surtout rouge, et tout fonctionne encore. Personne ne le remarquera. C'est justement le but.\n\n## Moins, mais exprès\n\nChaque ligne de code devra être relue un jour. Le plus souvent par moi, trois mois plus tard, sans aucun souvenir de sa raison d'être.\n\n> Le meilleur code, c'est celui qu'on n'a pas eu à écrire. Le deuxième meilleur, c'est celui qu'on a pu supprimer.\n"
+  },
+  {
+    "lang": "fr",
+    "slug": "voyager-leger",
+    "title": "Voyager léger : un appareil, un objectif",
+    "description": "Pourquoi les contraintes donnent de meilleures photos de voyage.",
+    "date": "2025-03-08",
+    "translation": "packing-light",
+    "body": "*Texte fictif. Remplacez-le par vos propres écrits.*\n\nAvec un seul objectif, ce sont vos pieds qui font le zoom.\n"
+  }
+]

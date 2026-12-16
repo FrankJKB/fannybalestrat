@@ -3,47 +3,55 @@ import Base from "../../../../layouts/Base.astro";
 import Crumbs from "../../../../components/Crumbs.astro";
 import Photo from "../../../../components/Photo.astro";
 import Lightbox from "../../../../components/Lightbox.astro";
-import { formatMonth, href, langs, pick, useTranslations, type Lang } from "../../../../i18n/ui";
-import { getTrips } from "../../../../lib";
+import { formatMonth, href, useTranslations } from "../../../../i18n/ui";
+import { langParam } from "../../../../lib";
+import { getTrip, listTrips, loc, mediaUrl } from "../../../../server/db";
 
-export async function getStaticPaths() {
-  const trips = await getTrips();
-  return langs.flatMap((lang) =>
-    trips.map((trip, i) => ({ params: { lang, trip: trip.id }, props: { trip, next: trips[(i + 1) % trips.length] } })),
-  );
-}
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+const found = lang && (await getTrip({ slug: Astro.params.trip }));
+if (!lang || !found) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-const { trip, next } = Astro.props;
-const d = trip.data;
-const title = pick(d.title, lang);
+const { trip, photos } = found;
+const all = await listTrips();
+const next = all.length > 1 ? all[(all.findIndex((x) => x.id === trip.id) + 1) % all.length] : null;
+const title = loc(trip, "title", lang);
+const country = loc(trip, "country", lang);
+const ratio = (p: { width: number | null; height: number | null }) => (p.width && p.height ? `${p.width}/${p.height}` : "4/5");
 ---
-<Base lang={lang} title={title} description={pick(d.intro, lang)} active="off">
+<Base lang={lang} title={title} description={loc(trip, "intro", lang) || undefined} active="off">
   <div class="wrap">
     <header class="page-head">
       <Crumbs items={[
         { label: t("off.title"), href: href(lang, "off-the-clock") },
         { label: t("room.ram"), href: href(lang, "off-the-clock/ram") },
-        { label: pick(d.country, lang) },
+        { label: country || title },
       ]} />
       <h1>{title}</h1>
-      <p class="muted" style="margin:0">{pick(d.country, lang)} · <time datetime={d.date}>{formatMonth(d.date, lang)}</time> · {d.photos.length} {t("ram.photos")}</p>
+      <p class="muted" style="margin:0">
+        {[country, trip.date && formatMonth(trip.date, lang), `${photos.length} ${t("ram.photos")}`].filter(Boolean).join(" · ")}
+      </p>
     </header>
-    <p class="intro" style="margin-bottom: var(--s-12)">{pick(d.intro, lang)}</p>
-    <div class="masonry" data-gallery>
-      {d.photos.map((p, i) => (
-        <figure class="photo">
-          <button type="button" aria-label={`${t("lightbox.open")}: ${pick(p.caption, lang)}`}>
-            <Photo src={p.src} tone={p.tone} ratio={p.ratio} alt={pick(p.caption, lang)} eager={i < 4} />
-          </button>
-          <figcaption>{pick(p.caption, lang)}</figcaption>
-        </figure>
-      ))}
-    </div>
+    {loc(trip, "intro", lang) && <p class="intro" style="margin-bottom: var(--s-12)">{loc(trip, "intro", lang)}</p>}
+    {photos.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <div class="masonry" data-gallery>
+        {photos.map((p, i) => {
+          const caption = loc(p, "caption", lang);
+          return (
+            <figure class="photo">
+              <button type="button" aria-label={`${t("lightbox.open")}${caption ? `: ${caption}` : ""}`}>
+                <Photo src={mediaUrl(p.thumb_key ?? p.key)} full={mediaUrl(p.key)} tone={p.tone} ratio={ratio(p)} alt={caption || title} eager={i < 4} />
+              </button>
+              {caption && <figcaption>{caption}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    )}
     <nav class="pager" aria-label={t("room.ram")}>
       <a href={href(lang, "off-the-clock/ram")}><span class="kicker">{t("ram.allTrips")}</span><span class="pt">RAM</span></a>
-      {next.id !== trip.id && (
-        <a class="next" href={href(lang, `off-the-clock/ram/${next.id}`)}><span class="kicker">{t("ram.nextTrip")}</span><span class="pt">{pick(next.data.title, lang)}</span></a>
+      {next && (
+        <a class="next" href={href(lang, `off-the-clock/ram/${next.slug}`)}><span class="kicker">{t("ram.nextTrip")}</span><span class="pt">{loc(next, "title", lang)}</span></a>
       )}
     </nav>
   </div>

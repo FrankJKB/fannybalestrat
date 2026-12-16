@@ -1,0 +1,99 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { db, deleteFiles, listPieces, mediaUrl, move, nextPosition, type Piece } from "../../server/db";
+import { handleActions, num, storeImages, str } from "../../server/admin";
+
+export const prerender = false;
+
+const fields = (f: FormData) => [
+  str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "when_en", 100), str(f, "when_fr", 100), str(f, "note_en", 3000), str(f, "note_fr", 3000),
+];
+const getPiece = async (id: number | null) => (await db()).prepare("SELECT * FROM pieces WHERE id = ?").bind(id).first<Piece>();
+
+const res = await handleActions(Astro, {
+  add: async (f) => {
+    const imgs = await storeImages(f, "wood");
+    const d = await db();
+    await d.prepare("INSERT INTO pieces (title_en, title_fr, when_en, when_fr, note_en, note_fr, photo1, thumb1, photo2, thumb2, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(...fields(f), imgs[0]?.key ?? null, imgs[0]?.thumb ?? null, imgs[1]?.key ?? null, imgs[1]?.thumb ?? null, await nextPosition("pieces")).run();
+    // Only two photos are shown per piece; drop any extras that were uploaded
+    await deleteFiles(...imgs.slice(2).flatMap((i) => [i.key, i.thumb]));
+    return "Piece added";
+  },
+  save: async (f) => {
+    await (await db()).prepare("UPDATE pieces SET title_en = ?, title_fr = ?, when_en = ?, when_fr = ?, note_en = ?, note_fr = ? WHERE id = ?").bind(...fields(f), num(f, "id")).run();
+  },
+  photos: async (f) => {
+    const id = num(f, "id");
+    const old = await getPiece(id);
+    if (!old) throw new Error("That piece no longer exists.");
+    const imgs = await storeImages(f, "wood");
+    if (!imgs.length) throw new Error("Choose one or two photos.");
+    await (await db()).prepare("UPDATE pieces SET photo1 = ?, thumb1 = ?, tone1 = NULL, photo2 = ?, thumb2 = ?, tone2 = NULL WHERE id = ?")
+      .bind(imgs[0].key, imgs[0].thumb, imgs[1]?.key ?? null, imgs[1]?.thumb ?? null, id).run();
+    await deleteFiles(old.photo1, old.thumb1, old.photo2, old.thumb2, ...imgs.slice(2).flatMap((i) => [i.key, i.thumb]));
+    return "Photos replaced";
+  },
+  delete: async (f) => {
+    const old = await getPiece(num(f, "id"));
+    await (await db()).prepare("DELETE FROM pieces WHERE id = ?").bind(num(f, "id")).run();
+    await deleteFiles(old?.photo1, old?.thumb1, old?.photo2, old?.thumb2);
+    return "Piece deleted";
+  },
+  up: async (f) => { await move("pieces", num(f, "id")!, -1); return "Moved"; },
+  down: async (f) => { await move("pieces", num(f, "id")!, 1); return "Moved"; },
+});
+if (res) return res;
+const pieces = await listPieces();
+---
+<Admin title="Woodworking" section="woodworking/">
+  <section class="card-box">
+    <h2 style="margin-top:0">Add a piece</h2>
+    <form method="post" enctype="multipart/form-data" data-upload class="fields">
+      <input type="hidden" name="_action" value="add" />
+      <div class="fields two">
+        <label>Title (English) <input type="text" name="title_en" required /></label>
+        <label>Titre (français) <input type="text" name="title_fr" /></label>
+        <label>When / wood (English) <input type="text" name="when_en" placeholder="e.g. Walnut · 2025" /></label>
+        <label>Quand / bois (français) <input type="text" name="when_fr" placeholder="ex. Noyer · 2025" /></label>
+        <label>Note (English) <textarea name="note_en"></textarea></label>
+        <label>Note (français) <textarea name="note_fr"></textarea></label>
+      </div>
+      <label>One or two photos <input type="file" name="file" accept="image/*" multiple data-image /></label>
+      <div><button>Add piece</button></div>
+    </form>
+  </section>
+
+  <h2>On the page ({pieces.length})</h2>
+  <div class="items">
+    {pieces.map((p, i) => (
+      <div class="card-box" style="margin:0">
+        <div class="thumbs" style="margin-bottom:var(--s-4)">
+          {[[p.thumb1 ?? p.photo1, p.tone1], [p.thumb2 ?? p.photo2, p.tone2]].filter(([k, t]) => k || t).map(([k, t]) =>
+            k ? <img src={mediaUrl(k)} alt="" /> : <div class:list={["ph", t]}></div>)}
+        </div>
+        <form method="post" class="fields two">
+          <input type="hidden" name="id" value={p.id} />
+          <label>Title (English) <input type="text" name="title_en" value={p.title_en} /></label>
+          <label>Titre (français) <input type="text" name="title_fr" value={p.title_fr} /></label>
+          <label>When / wood (English) <input type="text" name="when_en" value={p.when_en} /></label>
+          <label>Quand / bois (français) <input type="text" name="when_fr" value={p.when_fr} /></label>
+          <label>Note (English) <textarea name="note_en">{p.note_en}</textarea></label>
+          <label>Note (français) <textarea name="note_fr">{p.note_fr}</textarea></label>
+          <div class="row-actions" style="grid-column:1/-1;margin:0">
+            <button name="_action" value="save" class="small">Save</button>
+            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
+            {i < pieces.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
+            <button name="_action" value="delete" class="danger small" data-confirm={`Delete “${p.title_en}” and its photos?`}>Delete</button>
+          </div>
+        </form>
+        <form method="post" enctype="multipart/form-data" data-upload class="row-actions">
+          <input type="hidden" name="_action" value="photos" />
+          <input type="hidden" name="id" value={p.id} />
+          <label style="display:flex;gap:var(--s-2);align-items:center">Replace photos <input type="file" name="file" accept="image/*" multiple data-image required /></label>
+          <button class="ghost small">Upload</button>
+        </form>
+      </div>
+    ))}
+  </div>
+</Admin>

@@ -1,16 +1,17 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Crumbs from "../../../components/Crumbs.astro";
 import SciFiArt from "../../../components/SciFiArt.astro";
 import Lightbox from "../../../components/Lightbox.astro";
-import { href, langPaths, pick, useTranslations, type Lang } from "../../../i18n/ui";
-import { byOrder } from "../../../lib";
+import { href, useTranslations } from "../../../i18n/ui";
+import { langParam } from "../../../lib";
+import { listVisions, loc, mediaUrl } from "../../../server/db";
 
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+if (!lang) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-const visions = byOrder(await getCollection("visions"));
+const visions = await listVisions();
 ---
 <Base lang={lang} title={t("room.visions")} description={t("room.visions.text")} active="off">
   <div class="wrap">
@@ -21,18 +22,21 @@ const visions = byOrder(await getCollection("visions"));
     </header>
     {visions.length === 0 ? <p class="empty">{t("empty")}</p> : (
       <div class="visions" data-gallery>
-        {visions.map(({ data }, i) => (
-          <figure class="photo">
-            <button type="button" aria-label={`${t("lightbox.open")}: ${pick(data.title, lang)}`}>
-              <div class="ph">
-                {data.src
-                  ? <img src={data.src} alt={pick(data.title, lang)} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
-                  : <SciFiArt art={data.art} label={pick(data.title, lang)} />}
-              </div>
-            </button>
-            <figcaption><b>{pick(data.title, lang)}</b>{pick(data.story, lang)}</figcaption>
-          </figure>
-        ))}
+        {visions.map((v, i) => {
+          const title = loc(v, "title", lang);
+          return (
+            <figure class="photo">
+              <button type="button" aria-label={`${t("lightbox.open")}: ${title}`}>
+                <div class="ph">
+                  {v.key
+                    ? <img src={mediaUrl(v.thumb_key ?? v.key)} data-full={mediaUrl(v.key)} alt={title} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                    : <SciFiArt art={v.art ?? "ringed"} label={title} />}
+                </div>
+              </button>
+              <figcaption><b>{title}</b>{loc(v, "story", lang)}</figcaption>
+            </figure>
+          );
+        })}
       </div>
     )}
   </div>

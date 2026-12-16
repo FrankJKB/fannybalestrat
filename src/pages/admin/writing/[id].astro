@@ -1,0 +1,87 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { db, getPost, listPosts, slugify, type Post } from "../../../server/db";
+import { renderMarkdown } from "../../../server/markdown";
+import { day, handleActions, str } from "../../../server/admin";
+
+export const prerender = false;
+const isNew = Astro.params.id === "new";
+const id = isNew ? null : Number(Astro.params.id);
+const existing = id ? await getPost({ id }) : null;
+if (!isNew && !existing) return new Response(null, { status: 404 });
+
+const res = await handleActions(Astro, {
+  save: async (f) => {
+    const lang = str(f, "lang") === "fr" ? "fr" : "en";
+    const title = str(f, "title", 300);
+    if (!title) throw new Error("A post needs a title.");
+    const slug = slugify(str(f, "slug", 100) || title);
+    const draft = f.get("publish") ? 0 : 1;
+    const values = [lang, slug, title, str(f, "description", 500), str(f, "body", 200000), day(f, "date"), str(f, "translation", 100) ? slugify(str(f, "translation", 100)) : "", draft];
+    const d = await db();
+    const clash = await d.prepare("SELECT id FROM posts WHERE lang = ? AND slug = ? AND id != ?").bind(lang, slug, id ?? 0).first();
+    if (clash) throw new Error(`Another ${lang.toUpperCase()} post already uses the address “${slug}”.`);
+    if (id) {
+      await d.prepare("UPDATE posts SET lang = ?, slug = ?, title = ?, description = ?, body = ?, date = ?, translation = ?, draft = ? WHERE id = ?").bind(...values, id).run();
+      return { to: `/admin/writing/${id}/`, ok: draft ? "Saved as draft" : "Saved and published" };
+    }
+    const { meta } = await d.prepare("INSERT INTO posts (lang, slug, title, description, body, date, translation, draft) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(...values).run();
+    return { to: `/admin/writing/${meta.last_row_id}/`, ok: draft ? "Saved as draft" : "Saved and published" };
+  },
+  delete: async () => {
+    await (await db()).prepare("DELETE FROM posts WHERE id = ?").bind(id).run();
+    return { to: "/admin/writing/", ok: "Post deleted" };
+  },
+});
+if (res) return res;
+
+const p: Partial<Post> = existing ?? { lang: "en", date: new Date().toISOString().slice(0, 10), draft: 1 };
+const others = (await listPosts(undefined, { drafts: true })).filter((x) => x.id !== id);
+const keys = [...new Set(others.map((x) => x.translation).filter(Boolean))];
+const url = existing && `/${existing.lang}/off-the-clock/writing/${existing.slug}/`;
+---
+<Admin title={isNew ? "New post" : "Edit post"} section="writing/">
+  <p><a href="/admin/writing/">← All posts</a>{url && !existing?.draft && <> · <a href={url} target="_blank" rel="noopener">View on site ↗</a></>}</p>
+  <form method="post" class="fields">
+    <input type="hidden" name="_action" value="save" />
+    <div class="fields three">
+      <label>Language
+        <select name="lang">
+          <option value="en" selected={p.lang === "en"}>English</option>
+          <option value="fr" selected={p.lang === "fr"}>Français</option>
+        </select>
+      </label>
+      <label>Date <input type="date" name="date" value={p.date} required /></label>
+      <label>Address (optional) <input type="text" name="slug" value={p.slug ?? ""} placeholder="made from the title" /></label>
+    </div>
+    <label>Title <input type="text" name="title" value={p.title ?? ""} required /></label>
+    <label>Short description <input type="text" name="description" value={p.description ?? ""} /></label>
+    <label>Text (Markdown)
+      <textarea class="body" name="body">{p.body ?? ""}</textarea>
+    </label>
+    <p class="hint" style="margin:0">
+      Markdown: <code>## Heading</code>, <code>*italic*</code>, <code>**bold**</code>, <code>[link](https://…)</code>, <code>&gt; quote</code>, blank line for a new paragraph.
+    </p>
+    <label>Translation key (optional)
+      <input type="text" name="translation" value={p.translation ?? ""} list="keys" placeholder="e.g. deleting-code" />
+      <datalist id="keys">{keys.map((k) => <option value={k} />)}</datalist>
+    </label>
+    <p class="hint" style="margin:0">Give an English post and its French version the same key, and the EN/FR switch will jump between them.</p>
+    <label class="check"><input type="checkbox" name="publish" checked={p.draft === 0} /> Published (visible on the site)</label>
+    <div class="row-actions">
+      <button>Save</button>
+    </div>
+  </form>
+  {existing && (
+    <form method="post" class="row-actions" style="margin-top:var(--s-8)">
+      <input type="hidden" name="_action" value="delete" />
+      <button class="danger small" data-confirm={`Delete “${existing.title}”? This can't be undone.`}>Delete post</button>
+    </form>
+  )}
+  {existing?.body && (
+    <section class="preview">
+      <p class="kicker">Preview of the saved version</p>
+      <div class="prose" set:html={renderMarkdown(existing.body)} />
+    </section>
+  )}
+</Admin>

@@ -36,7 +36,8 @@ const t = useTranslations(Astro.props.lang);
       clone.style.aspectRatio = String(ratio);
       clone.style.width = `min(100%, calc(78vh * ${ratio}))`;
       clone.style.marginInline = "auto";
-      clone.querySelector("img")?.setAttribute("loading", "eager");
+      const im = clone.querySelector("img");
+      if (im) { im.loading = "eager"; if (im.dataset.full) im.src = im.dataset.full; }
       img.replaceChildren(clone);
       const fc = photos[idx].querySelector("figcaption");
       const title = fc?.querySelector("b")?.textContent ?? fc?.textContent ?? "";

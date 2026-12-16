@@ -1,24 +1,25 @@
 ---
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { href, langPaths, useTranslations, type Lang } from "../../i18n/ui";
-import { getProjects, byOrder } from "../../lib";
-import { site } from "../../site.config";
+import { href, useTranslations } from "../../i18n/ui";
+import { getProjects, langParam } from "../../lib";
+import { getSettings, listCerts, mediaUrl } from "../../server/db";
 
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+// Rendered on each visit, so changes made in /admin show up right away
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+if (!lang) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
 
 const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(0, 3);
-const certs = byOrder(await getCollection("certifications"));
+const [settings, certs] = await Promise.all([getSettings(), listCerts()]);
 const skills = [
   { title: t("skills.core"), items: ["Angular", "TypeScript", "JavaScript", "RxJS", "HTML & CSS"] },
   { title: t("skills.also"), items: ["Java", "Spring Boot", "REST APIs", "MySQL", "Docker"] },
   { title: t("skills.ways"), items: lang === "fr" ? ["Agile", "Revue de code", "Accessibilité", "Design responsive"] : ["Agile", "Code review", "Accessibility", "Responsive design"] },
 ];
-/** Drop a portrait in /public and set its path here, e.g. "/fanny.jpg" */
-const portrait = "";
+const portrait = mediaUrl(settings.portrait);
+const cv = mediaUrl(settings.cv);
 ---
 <Base lang={lang} active="home">
   <section class="wrap" aria-labelledby="hero-title">
@@ -50,8 +51,8 @@ const portrait = "";
         <div class="skills">
           {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
         </div>
-        {site.cv ? (
-          <a class="btn" href={site.cv} download>
+        {cv ? (
+          <a class="btn" href={cv} download="Fanny-Balestrat-CV.pdf">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
             {t("cv.download")}
           </a>
@@ -60,10 +61,10 @@ const portrait = "";
         <div class="certs">
           <h3 class="kicker">{t("certs.title")}</h3>
           <ul>
-            {certs.map((c) => <li><span class="c-name">{c.data.name}</span><span class="c-meta">{c.data.issuer} · {c.data.year}</span></li>)}
+            {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
           </ul>
-          {site.credly
-            ? <a class="c-link" href={site.credly} rel="noopener">{t("certs.credly")} ↗</a>
+          {settings.credly
+            ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
             : <span class="c-link">{t("certs.credlySoon")}</span>}
         </div>
       </div>

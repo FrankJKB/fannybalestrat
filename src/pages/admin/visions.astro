@@ -1,0 +1,74 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import SciFiArt from "../../components/SciFiArt.astro";
+import { db, deleteFiles, listVisions, mediaUrl, move, nextPosition } from "../../server/db";
+import { handleActions, num, storeImages, str } from "../../server/admin";
+
+export const prerender = false;
+
+const res = await handleActions(Astro, {
+  add: async (f) => {
+    const imgs = await storeImages(f, "visions");
+    if (!imgs.length) throw new Error("Choose at least one image.");
+    const d = await db();
+    let pos = await nextPosition("visions");
+    for (const img of imgs) {
+      await d.prepare("INSERT INTO visions (key, thumb_key, width, height, title_en, title_fr, position) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(img.key, img.thumb, img.width, img.height, imgs.length === 1 ? str(f, "title_en", 200) || "Untitled" : "Untitled", imgs.length === 1 ? str(f, "title_fr", 200) : "", pos++).run();
+    }
+    return imgs.length === 1 ? "Image added" : `${imgs.length} images added: give them titles below`;
+  },
+  save: async (f) => {
+    await (await db()).prepare("UPDATE visions SET title_en = ?, title_fr = ?, story_en = ?, story_fr = ? WHERE id = ?")
+      .bind(str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "story_en", 2000), str(f, "story_fr", 2000), num(f, "id")).run();
+  },
+  delete: async (f) => {
+    const d = await db();
+    const v = await d.prepare("SELECT key, thumb_key FROM visions WHERE id = ?").bind(num(f, "id")).first<{ key: string; thumb_key: string }>();
+    await d.prepare("DELETE FROM visions WHERE id = ?").bind(num(f, "id")).run();
+    await deleteFiles(v?.key, v?.thumb_key);
+    return "Image deleted";
+  },
+  up: async (f) => { await move("visions", num(f, "id")!, -1); return "Moved"; },
+  down: async (f) => { await move("visions", num(f, "id")!, 1); return "Moved"; },
+});
+if (res) return res;
+const visions = await listVisions();
+---
+<Admin title="Sci-fi visions" section="visions/">
+  <section class="card-box">
+    <h2 style="margin-top:0">Add images</h2>
+    <form method="post" enctype="multipart/form-data" data-upload class="fields">
+      <input type="hidden" name="_action" value="add" />
+      <label>Images <input type="file" name="file" accept="image/*" multiple data-image required /></label>
+      <div class="fields two">
+        <label>Title (English) <input type="text" name="title_en" /></label>
+        <label>Titre (français) <input type="text" name="title_fr" /></label>
+      </div>
+      <p class="hint" style="margin:0">Titles here apply when you add one image. With several, each starts as “Untitled” and you edit them below.</p>
+      <div><button>Upload</button></div>
+    </form>
+  </section>
+
+  <h2>On the page ({visions.length})</h2>
+  <div class="items">
+    {visions.map((v, i) => (
+      <form method="post" class="item">
+        <input type="hidden" name="id" value={v.id} />
+        {v.key ? <img class="th" src={mediaUrl(v.thumb_key ?? v.key)} alt="" /> : <div class="ph" style="width:7rem;aspect-ratio:1"><SciFiArt art={v.art ?? "ringed"} label="" /></div>}
+        <div class="fields two">
+          <label>Title (English) <input type="text" name="title_en" value={v.title_en} /></label>
+          <label>Titre (français) <input type="text" name="title_fr" value={v.title_fr} /></label>
+          <label>Story (English) <textarea name="story_en">{v.story_en}</textarea></label>
+          <label>Histoire (français) <textarea name="story_fr">{v.story_fr}</textarea></label>
+          <div class="row-actions" style="grid-column:1/-1;margin:0">
+            <button name="_action" value="save" class="small">Save</button>
+            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
+            {i < visions.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
+            <button name="_action" value="delete" class="danger small" data-confirm={`Delete “${v.title_en}”?`}>Delete</button>
+          </div>
+        </div>
+      </form>
+    ))}
+  </div>
+</Admin>

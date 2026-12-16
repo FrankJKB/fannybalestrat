@@ -1,46 +1,41 @@
 ---
-import { render } from "astro:content";
 import Base from "../../../../layouts/Base.astro";
 import Crumbs from "../../../../components/Crumbs.astro";
-import { formatDate, href, langs, useTranslations, type Lang } from "../../../../i18n/ui";
-import { getPosts, readingMinutes, slugOf } from "../../../../lib";
+import { formatDate, href, useTranslations } from "../../../../i18n/ui";
+import { langParam, readingMinutes } from "../../../../lib";
+import { getPost, getTranslation, listPosts } from "../../../../server/db";
+import { renderMarkdown } from "../../../../server/markdown";
 
-export async function getStaticPaths() {
-  const paths = [];
-  for (const lang of langs) {
-    const posts = await getPosts(lang);
-    for (const [i, post] of posts.entries()) {
-      // The EN/FR switch goes to the translated post if there is one, else to the other language's Writing list
-      const alternates: Partial<Record<Lang, string>> = {};
-      for (const other of langs.filter((l) => l !== lang)) {
-        const twin = post.data.translation && (await getPosts(other)).find((p) => p.data.translation === post.data.translation);
-        alternates[other] = href(other, twin ? `off-the-clock/writing/${slugOf(twin.id)}` : "off-the-clock/writing");
-      }
-      paths.push({ params: { lang, slug: slugOf(post.id) }, props: { post, older: posts[i + 1], alternates } });
-    }
-  }
-  return paths;
-}
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+const post = lang && (await getPost({ lang, slug: Astro.params.slug }));
+if (!lang || !post || post.draft) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-const { post, older, alternates } = Astro.props;
-const { Content } = await render(post);
+
+// The EN/FR switch goes to the translated post if there is one, else to the other language's Writing list
+const other = lang === "en" ? "fr" : "en";
+const twin = await getTranslation(post);
+const alternates = { [other]: href(other, twin ? `off-the-clock/writing/${twin.slug}` : "off-the-clock/writing") };
+
+const posts = await listPosts(lang);
+const older = posts[posts.findIndex((p) => p.id === post.id) + 1];
+const html = renderMarkdown(post.body);
 ---
-<Base lang={lang} title={post.data.title} description={post.data.description} active="off" alternates={alternates}>
+<Base lang={lang} title={post.title} description={post.description || undefined} active="off" alternates={alternates}>
   <article class="narrow">
     <header class="post-head">
       <Crumbs items={[
         { label: t("off.title"), href: href(lang, "off-the-clock") },
         { label: t("room.writing"), href: href(lang, "off-the-clock/writing") },
       ]} />
-      <h1>{post.data.title}</h1>
-      <p class="dek">{post.data.description}</p>
-      <p class="kicker"><span><time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time></span><span>{readingMinutes(post)} {t("writing.min")}</span></p>
+      <h1>{post.title}</h1>
+      {post.description && <p class="dek">{post.description}</p>}
+      <p class="kicker"><span><time datetime={post.date}>{formatDate(new Date(`${post.date}T00:00:00Z`), lang)}</time></span><span>{readingMinutes(post.body)} {t("writing.min")}</span></p>
     </header>
-    <div class="prose"><Content /></div>
+    <div class="prose" set:html={html} />
     <nav class="pager" aria-label={t("room.writing")}>
       <a href={href(lang, "off-the-clock/writing")}><span class="kicker">{t("writing.allPosts")}</span><span class="pt">{t("room.writing")}</span></a>
-      {older && <a class="next" href={href(lang, `off-the-clock/writing/${slugOf(older.id)}`)}><span class="kicker">{t("writing.older")}</span><span class="pt">{older.data.title}</span></a>}
+      {older && <a class="next" href={href(lang, `off-the-clock/writing/${older.slug}`)}><span class="kicker">{t("writing.older")}</span><span class="pt">{older.title}</span></a>}
     </nav>
   </article>
 </Base>

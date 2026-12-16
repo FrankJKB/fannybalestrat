@@ -1,0 +1,125 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { db, deleteFiles, getTrip, mediaUrl, move, nextPosition, slugify, type Photo } from "../../../server/db";
+import { handleActions, month, num, storeImages, str } from "../../../server/admin";
+
+export const prerender = false;
+const id = Number(Astro.params.id);
+const found = await getTrip({ id });
+if (!found) return new Response(null, { status: 404 });
+
+const photoOf = async (f: FormData) => {
+  const p = await (await db()).prepare("SELECT * FROM photos WHERE id = ? AND trip_id = ?").bind(num(f, "photo"), id).first<Photo>();
+  if (!p) throw new Error("That photo no longer exists.");
+  return p;
+};
+
+const res = await handleActions(Astro, {
+  trip: async (f) => {
+    const d = await db();
+    const slug = slugify(str(f, "slug", 80) || str(f, "title_en", 200));
+    if (await d.prepare("SELECT 1 FROM trips WHERE slug = ? AND id != ?").bind(slug, id).first()) throw new Error(`Another trip already uses the address “${slug}”.`);
+    await d.prepare("UPDATE trips SET slug = ?, title_en = ?, title_fr = ?, country_en = ?, country_fr = ?, date = ?, intro_en = ?, intro_fr = ? WHERE id = ?")
+      .bind(slug, str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "country_en", 100), str(f, "country_fr", 100), month(f, "date"), str(f, "intro_en", 3000), str(f, "intro_fr", 3000), id).run();
+    return "Trip saved";
+  },
+  upload: async (f) => {
+    const imgs = await storeImages(f, "ram");
+    if (!imgs.length) throw new Error("Choose at least one photo.");
+    const d = await db();
+    let pos = await nextPosition("photos", "WHERE trip_id = ?", id);
+    for (const img of imgs) {
+      await d.prepare("INSERT INTO photos (trip_id, key, thumb_key, width, height, position) VALUES (?, ?, ?, ?, ?, ?)").bind(id, img.key, img.thumb, img.width, img.height, pos++).run();
+    }
+    return `${imgs.length} photo${imgs.length > 1 ? "s" : ""} added`;
+  },
+  caption: async (f) => {
+    const p = await photoOf(f);
+    await (await db()).prepare("UPDATE photos SET caption_en = ?, caption_fr = ? WHERE id = ?").bind(str(f, "caption_en", 500), str(f, "caption_fr", 500), p.id).run();
+    return "Caption saved";
+  },
+  cover: async (f) => {
+    const p = await photoOf(f);
+    await (await db()).prepare("UPDATE trips SET cover_id = ? WHERE id = ?").bind(p.id, id).run();
+    return "Cover set";
+  },
+  up: async (f) => { await move("photos", (await photoOf(f)).id, -1, { col: "trip_id", value: id }); return "Moved"; },
+  down: async (f) => { await move("photos", (await photoOf(f)).id, 1, { col: "trip_id", value: id }); return "Moved"; },
+  deletePhoto: async (f) => {
+    const p = await photoOf(f);
+    const d = await db();
+    await d.prepare("UPDATE trips SET cover_id = NULL WHERE id = ? AND cover_id = ?").bind(id, p.id).run();
+    await d.prepare("DELETE FROM photos WHERE id = ?").bind(p.id).run();
+    await deleteFiles(p.key, p.thumb_key);
+    return "Photo deleted";
+  },
+  deleteTrip: async () => {
+    const d = await db();
+    const { photos } = (await getTrip({ id }))!;
+    await d.prepare("DELETE FROM photos WHERE trip_id = ?").bind(id).run();
+    await d.prepare("DELETE FROM trips WHERE id = ?").bind(id).run();
+    await deleteFiles(...photos.flatMap((p) => [p.key, p.thumb_key]));
+    return { to: "/admin/trips/", ok: "Trip deleted" };
+  },
+});
+if (res) return res;
+
+const { trip: t, photos } = found;
+const coverId = t.cover_id ?? photos[0]?.id;
+---
+<Admin title={t.title_en} section="trips/">
+  <p><a href="/admin/trips/">← All trips</a> · <a href={`/en/off-the-clock/ram/${t.slug}/`} target="_blank" rel="noopener">View on site ↗</a></p>
+
+  <section class="card-box">
+    <h2 style="margin-top:0">Add photos</h2>
+    <form method="post" enctype="multipart/form-data" data-upload class="fields">
+      <input type="hidden" name="_action" value="upload" />
+      <label>Photos <input type="file" name="file" accept="image/*" multiple data-image required /></label>
+      <p class="hint" style="margin:0">Pick as many as you like. They are resized in your browser (which also removes GPS location data) before uploading.</p>
+      <div><button>Upload</button></div>
+    </form>
+  </section>
+
+  <h2>Photos ({photos.length})</h2>
+  <div class="items">
+    {photos.map((p, i) => (
+      <form method="post" class="item">
+        <input type="hidden" name="photo" value={p.id} />
+        {p.key ? <img class="th" src={mediaUrl(p.thumb_key ?? p.key)} alt="" /> : <div class:list={["ph", p.tone ?? "g1"]}></div>}
+        <div class="fields two">
+          <label>Caption (English) <input type="text" name="caption_en" value={p.caption_en} /></label>
+          <label>Légende (français) <input type="text" name="caption_fr" value={p.caption_fr} /></label>
+          <div class="row-actions" style="grid-column:1/-1;margin:0">
+            <button name="_action" value="caption" class="small">Save</button>
+            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
+            {i < photos.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
+            {p.id === coverId ? <span class="badge">Cover</span> : <button name="_action" value="cover" class="ghost small">Make cover</button>}
+            <button name="_action" value="deletePhoto" class="danger small" data-confirm="Delete this photo?">Delete</button>
+          </div>
+        </div>
+      </form>
+    ))}
+  </div>
+
+  <section class="card-box" style="margin-top:var(--s-12)">
+    <h2 style="margin-top:0">Trip details</h2>
+    <form method="post" class="fields">
+      <input type="hidden" name="_action" value="trip" />
+      <div class="fields two">
+        <label>Title (English) <input type="text" name="title_en" value={t.title_en} required /></label>
+        <label>Titre (français) <input type="text" name="title_fr" value={t.title_fr} /></label>
+        <label>Country / place (English) <input type="text" name="country_en" value={t.country_en} /></label>
+        <label>Pays / lieu (français) <input type="text" name="country_fr" value={t.country_fr} /></label>
+        <label>Month <input type="month" name="date" value={t.date} /></label>
+        <label>Address <input type="text" name="slug" value={t.slug} /></label>
+        <label>Intro (English) <textarea name="intro_en">{t.intro_en}</textarea></label>
+        <label>Intro (français) <textarea name="intro_fr">{t.intro_fr}</textarea></label>
+      </div>
+      <div><button>Save trip</button></div>
+    </form>
+  </section>
+  <form method="post" class="row-actions">
+    <input type="hidden" name="_action" value="deleteTrip" />
+    <button class="danger small" data-confirm={`Delete “${t.title_en}” and all ${photos.length} photos? This can't be undone.`}>Delete trip</button>
+  </form>
+</Admin>
