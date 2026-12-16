@@ -28,12 +28,23 @@ export const env = cfEnv as unknown as Env;
 let ready: Promise<void> | null = null;
 
 /** The database, with its tables created (and, on your computer only, sample content added). */
+/** Adds columns that later versions of the schema introduced to tables created before them. */
+async function migrate(d: D1) {
+  const cols = new Set((await d.prepare("PRAGMA table_info(trips)").all<{ name: string }>()).results.map((c) => c.name));
+  for (const col of ["start_date", "end_date"]) {
+    if (!cols.has(col)) await d.prepare(`ALTER TABLE trips ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run();
+  }
+}
+
 export async function db(): Promise<D1> {
   const d = env.DB;
   if (!d) throw new Error("The DB binding is missing. See docs/admin-setup.md.");
   ready ??= (async () => {
     for (const sql of schema) await d.prepare(sql).run();
+    await migrate(d);
     if (import.meta.env.DEV) await seed(d);
+    // Trips saved before start/end dates existed: start on the 1st of their month
+    await d.prepare("UPDATE trips SET start_date = date || '-01' WHERE start_date = '' AND date != ''").run();
   })().catch((e) => { ready = null; throw e; });
   await ready;
   return d;
@@ -49,8 +60,12 @@ export const mediaUrl = (key?: string | null) => (key ? `/media/${key}` : undefi
 
 // ---------- Types ----------
 export interface Trip {
-  id: number; slug: string; title_en: string; title_fr: string; country_en: string; country_fr: string;
-  date: string; intro_en: string; intro_fr: string; cover_id: number | null;
+  id: number; slug: string; title_en: string; title_fr: string;
+  /** Start month, YYYY-MM (kept in step with start_date) */
+  date: string;
+  /** YYYY-MM-DD, or "" */
+  start_date: string; end_date: string;
+  intro_en: string; intro_fr: string; cover_id: number | null;
 }
 export interface Photo {
   id: number; trip_id: number; key: string | null; thumb_key: string | null; width: number | null; height: number | null;
@@ -70,7 +85,11 @@ export interface Post {
   date: string; translation: string; draft: number;
 }
 export interface Cert { id: number; name: string; issuer: string; year: string; position: number }
-export interface Settings { credly: string; book: string; cv: string; portrait: string }
+/** The Off the clock rooms (and the book) that can have a cover photo */
+export const coverRooms = ["writing", "visions", "ram", "wood", "book"] as const;
+export type CoverRoom = (typeof coverRooms)[number];
+type CoverKeys = { [R in CoverRoom as `cover_${R}` | `cover_${R}_thumb`]: string };
+export interface Settings extends CoverKeys { credly: string; book: string; cv: string; portrait: string }
 
 /** Pick the right language, falling back to English when the French field is empty */
 export const loc = (item: object, field: string, lang: "en" | "fr") => {
@@ -81,7 +100,8 @@ export const loc = (item: object, field: string, lang: "en" | "fr") => {
 // ---------- Reads ----------
 export async function getSettings(): Promise<Settings> {
   const { results } = await (await db()).prepare("SELECT key, value FROM settings").all<{ key: string; value: string }>();
-  const s: Settings = { credly: "", book: "", cv: "", portrait: "" };
+  const s = { credly: "", book: "", cv: "", portrait: "" } as Settings;
+  for (const r of coverRooms) { s[`cover_${r}`] = ""; s[`cover_${r}_thumb`] = ""; }
   for (const r of results) if (r.key in s) s[r.key as keyof Settings] = r.value;
   return s;
 }
@@ -99,7 +119,7 @@ export async function listTrips(): Promise<TripCard[]> {
     FROM trips t
     LEFT JOIN photos c ON c.id = COALESCE(t.cover_id,
       (SELECT id FROM photos p2 WHERE p2.trip_id = t.id ORDER BY position, id LIMIT 1))
-    ORDER BY t.date DESC, t.id DESC`;
+    ORDER BY t.start_date DESC, t.date DESC, t.id DESC`;
   return (await (await db()).prepare(sql).all<TripCard>()).results;
 }
 

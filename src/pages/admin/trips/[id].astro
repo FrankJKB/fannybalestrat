@@ -1,7 +1,7 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
 import { db, deleteFiles, getTrip, mediaUrl, move, nextPosition, slugify, type Photo } from "../../../server/db";
-import { handleActions, month, num, storeImages, str } from "../../../server/admin";
+import { handleActions, num, storeImages, str, toDmy, tripDates } from "../../../server/admin";
 
 export const prerender = false;
 const id = Number(Astro.params.id);
@@ -19,8 +19,9 @@ const res = await handleActions(Astro, {
     const d = await db();
     const slug = slugify(str(f, "slug", 80) || str(f, "title_en", 200));
     if (await d.prepare("SELECT 1 FROM trips WHERE slug = ? AND id != ?").bind(slug, id).first()) throw new Error(`Another trip already uses the address “${slug}”.`);
-    await d.prepare("UPDATE trips SET slug = ?, title_en = ?, title_fr = ?, country_en = ?, country_fr = ?, date = ?, intro_en = ?, intro_fr = ? WHERE id = ?")
-      .bind(slug, str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "country_en", 100), str(f, "country_fr", 100), month(f, "date"), str(f, "intro_en", 3000), str(f, "intro_fr", 3000), id).run();
+    const dates = tripDates(f);
+    await d.prepare("UPDATE trips SET slug = ?, title_en = ?, title_fr = ?, date = ?, start_date = ?, end_date = ?, intro_en = ?, intro_fr = ? WHERE id = ?")
+      .bind(slug, str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), dates.month, dates.start, dates.end, str(f, "intro_en", 3000), str(f, "intro_fr", 3000), id).run();
     return "Trip saved";
   },
   upload: async (f) => {
@@ -108,10 +109,9 @@ const coverId = t.cover_id ?? photos[0]?.id;
       <div class="fields two">
         <label>Title (English) <input type="text" name="title_en" value={t.title_en} required /></label>
         <label>Titre (français) <input type="text" name="title_fr" value={t.title_fr} /></label>
-        <label>Country / place (English) <input type="text" name="country_en" value={t.country_en} /></label>
-        <label>Pays / lieu (français) <input type="text" name="country_fr" value={t.country_fr} /></label>
-        <label>Month <input type="month" name="date" value={t.date} /></label>
-        <label>Address <input type="text" name="slug" value={t.slug} /></label>
+        <label>Start date <input type="text" name="start_date" value={toDmy(t.start_date)} placeholder="dd/mm/yyyy" autocomplete="off" /></label>
+        <label>End date <input type="text" name="end_date" value={toDmy(t.end_date)} placeholder="dd/mm/yyyy" autocomplete="off" /></label>
+        <label style="grid-column:1/-1">Address <input type="text" name="slug" value={t.slug} /></label>
         <label>Intro (English) <textarea name="intro_en">{t.intro_en}</textarea></label>
         <label>Intro (français) <textarea name="intro_fr">{t.intro_fr}</textarea></label>
       </div>

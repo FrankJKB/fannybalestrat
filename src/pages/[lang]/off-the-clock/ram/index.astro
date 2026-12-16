@@ -17,7 +17,6 @@ const trips = await listTrips();
     <header class="page-head">
       <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.ram") }]} />
       <h1>RAM <span class="muted" style="font-style:italic">— Random Access Memories</span></h1>
-      <p class="dek">{t("room.ram.text")}</p>
     </header>
     {trips.length === 0 ? <p class="empty">{t("empty")}</p> : (
       <div class="trips">
@@ -25,11 +24,9 @@ const trips = await listTrips();
           <a class="trip-card" href={href(lang, `off-the-clock/ram/${trip.slug}`)}>
             <Photo src={mediaUrl(trip.cover_thumb ?? trip.cover_key)} tone={trip.cover_tone} alt={loc(trip, "title", lang)} eager={i < 3} />
             <div class="row">
-              <span class="kicker">{loc(trip, "country", lang)}</span>
-              {trip.date && <time datetime={trip.date}>{formatMonth(trip.date, lang)}</time>}
+              <h2>{loc(trip, "title", lang)}</h2>
+              {trip.start_date && <time datetime={trip.start_date.slice(0, 7)}>{formatMonth(trip.start_date.slice(0, 7), lang)}</time>}
             </div>
-            <h2>{loc(trip, "title", lang)}</h2>
-            <p class="count">{trip.photo_count} {t("ram.photos")}</p>
           </a>
         ))}
       </div>

@@ -3,7 +3,7 @@ import Base from "../../../../layouts/Base.astro";
 import Crumbs from "../../../../components/Crumbs.astro";
 import Photo from "../../../../components/Photo.astro";
 import Lightbox from "../../../../components/Lightbox.astro";
-import { formatMonth, href, useTranslations } from "../../../../i18n/ui";
+import { formatTripDates, href, useTranslations } from "../../../../i18n/ui";
 import { langParam } from "../../../../lib";
 import { getTrip, listTrips, loc, mediaUrl } from "../../../../server/db";
 
@@ -16,7 +16,6 @@ const { trip, photos } = found;
 const all = await listTrips();
 const next = all.length > 1 ? all[(all.findIndex((x) => x.id === trip.id) + 1) % all.length] : null;
 const title = loc(trip, "title", lang);
-const country = loc(trip, "country", lang);
 const ratio = (p: { width: number | null; height: number | null }) => (p.width && p.height ? `${p.width}/${p.height}` : "4/5");
 ---
 <Base lang={lang} title={title} description={loc(trip, "intro", lang) || undefined} active="off">
@@ -25,12 +24,10 @@ const ratio = (p: { width: number | null; height: number | null }) => (p.width &
       <Crumbs items={[
         { label: t("off.title"), href: href(lang, "off-the-clock") },
         { label: t("room.ram"), href: href(lang, "off-the-clock/ram") },
-        { label: country || title },
+        { label: title },
       ]} />
       <h1>{title}</h1>
-      <p class="muted" style="margin:0">
-        {[country, trip.date && formatMonth(trip.date, lang), `${photos.length} ${t("ram.photos")}`].filter(Boolean).join(" · ")}
-      </p>
+      {trip.start_date && <p class="muted" style="margin:0">{formatTripDates(trip.start_date, trip.end_date, lang)}</p>}
     </header>
     {loc(trip, "intro", lang) && <p class="intro" style="margin-bottom: var(--s-12)">{loc(trip, "intro", lang)}</p>}
     {photos.length === 0 ? <p class="empty">{t("empty")}</p> : (

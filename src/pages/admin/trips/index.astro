@@ -1,7 +1,7 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
 import { db, listTrips, mediaUrl, slugify } from "../../../server/db";
-import { handleActions, month, str } from "../../../server/admin";
+import { handleActions, str, toDmy, tripDates } from "../../../server/admin";
 
 export const prerender = false;
 
@@ -13,8 +13,9 @@ const res = await handleActions(Astro, {
     let slug = slugify(str(f, "slug", 80) || title);
     // Keep addresses unique: lisbon, lisbon-2, lisbon-3…
     for (let n = 2; await d.prepare("SELECT 1 FROM trips WHERE slug = ?").bind(slug).first(); n++) slug = `${slugify(str(f, "slug", 80) || title)}-${n}`;
-    const { meta } = await d.prepare("INSERT INTO trips (slug, title_en, title_fr, country_en, country_fr, date) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(slug, title, str(f, "title_fr", 200), str(f, "country_en", 100), str(f, "country_fr", 100), month(f, "date")).run();
+    const dates = tripDates(f);
+    const { meta } = await d.prepare("INSERT INTO trips (slug, title_en, title_fr, date, start_date, end_date) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(slug, title, str(f, "title_fr", 200), dates.month, dates.start, dates.end).run();
     return { to: `/admin/trips/${meta.last_row_id}/`, ok: "Trip created: now add photos" };
   },
 });
@@ -29,9 +30,8 @@ const trips = await listTrips();
       <div class="fields two">
         <label>Title (English) <input type="text" name="title_en" required placeholder="e.g. Lisbon, in late light" /></label>
         <label>Titre (français) <input type="text" name="title_fr" /></label>
-        <label>Country / place (English) <input type="text" name="country_en" /></label>
-        <label>Pays / lieu (français) <input type="text" name="country_fr" /></label>
-        <label>Month <input type="month" name="date" /></label>
+        <label>Start date <input type="text" name="start_date" placeholder="dd/mm/yyyy" autocomplete="off" /></label>
+        <label>End date <input type="text" name="end_date" placeholder="dd/mm/yyyy" autocomplete="off" /></label>
       </div>
       <div><button>Create trip</button></div>
     </form>
@@ -43,7 +43,7 @@ const trips = await listTrips();
       <a class="item" href={`/admin/trips/${t.id}/`} style="text-decoration:none">
         {t.cover_key ? <img class="th" src={mediaUrl(t.cover_thumb ?? t.cover_key)} alt="" /> : <div class:list={["ph", t.cover_tone ?? "g1"]}></div>}
         <div>
-          <span class="kicker">{[t.country_en, t.date].filter(Boolean).join(" · ")}</span>
+          <span class="kicker">{[t.start_date, t.end_date].filter(Boolean).map(toDmy).join(" → ")}</span>
           <h3 style="margin:var(--s-1) 0">{t.title_en}</h3>
           <span class="muted">{t.photo_count} photos</span>
         </div>
