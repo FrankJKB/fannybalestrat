@@ -1,0 +1,24 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { listPosts } from "../../../server/db";
+
+export const prerender = false;
+const posts = await listPosts(undefined, { drafts: true });
+---
+<Admin title="Writing" section="writing/">
+  <p><a class="btn" href="/admin/writing/new/">New post</a></p>
+  {posts.length === 0 ? <p class="muted">No posts yet.</p> : (
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <a href={`/admin/writing/${p.id}/`}>{p.title}</a>
+          <span class="row-actions" style="margin:0">
+            <span class="badge">{p.lang.toUpperCase()}</span>
+            {p.draft ? <span class="badge draft">Draft</span> : <a class="muted" href={`/${p.lang}/off-the-clock/writing/${p.slug}/`} target="_blank" rel="noopener">View ↗</a>}
+            <span class="muted">{p.date}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>

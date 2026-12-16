@@ -15,10 +15,12 @@ interface Props {
 }
 
 const { lang, title, description, active, alternates = {} } = Astro.props;
-const altPath = (l: Lang) => alternates[l] ?? switchLang(Astro.url.pathname, l);
+// One address per page: always with a trailing slash
+const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const altPath = (l: Lang) => alternates[l] ?? switchLang(path, l);
 const t = useTranslations(lang);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(path, Astro.site);
 ---
 <!doctype html>
 <html lang={lang === "fr" ? "fr-CA" : "en-CA"}>

@@ -1,0 +1,21 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { counts } from "../../server/db";
+
+export const prerender = false;
+const n = await counts();
+const tiles = [
+  ["writing/", n.posts, "Posts"],
+  ["visions/", n.visions, "Sci-fi images"],
+  ["trips/", n.trips, `Trips · ${n.photos} photos`],
+  ["woodworking/", n.pieces, "Woodworking pieces"],
+] as const;
+---
+<Admin title="Overview">
+  <div class="stats">
+    {tiles.map(([path, count, label]) => <a href={`/admin/${path}`}><b>{count}</b>{label}</a>)}
+  </div>
+  <h2>Profile</h2>
+  <p>Your portrait, CV, Credly and Amazon links, and certifications are on the <a href="/admin/profile/">Profile</a> page.</p>
+  <p class="hint">Work projects and the About text stay in the code (src/content/projects and src/i18n/ui.ts).</p>
+</Admin>

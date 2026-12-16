@@ -1,16 +1,17 @@
 ---
 /**
- * A photo, or a soft gradient placeholder until the real photo is uploaded.
+ * A photo, or a soft gradient placeholder when there's no file yet.
+ * `src` is shown in the page; `full` (optional) is the large version the lightbox opens.
  * `tone` is a placeholder class (g1–g8, ph-wood, ph-oak…).
  */
-interface Props { src?: string; tone?: string; ratio?: string; alt: string; class?: string; eager?: boolean }
-const { src, tone = "g1", ratio, alt, class: cls, eager = false } = Astro.props;
+interface Props { src?: string; full?: string; tone?: string | null; ratio?: string; alt: string; class?: string; eager?: boolean }
+const { src, full, tone, ratio, alt, class: cls, eager = false } = Astro.props;
 const style = ratio ? `aspect-ratio:${ratio}` : undefined;
 ---
 {src ? (
   <div class:list={["ph", cls]} style={style}>
-    <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+    <img src={src} data-full={full} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
   </div>
 ) : (
-  <div class:list={["ph", tone, cls]} style={style} role="img" aria-label={alt}></div>
+  <div class:list={["ph", tone || "g1", cls]} style={style} role="img" aria-label={alt}></div>
 )}

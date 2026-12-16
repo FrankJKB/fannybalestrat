@@ -1,15 +1,22 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Crumbs from "../../../components/Crumbs.astro";
 import Photo from "../../../components/Photo.astro";
-import { href, langPaths, pick, useTranslations, type Lang } from "../../../i18n/ui";
-import { byOrder } from "../../../lib";
+import { href, useTranslations } from "../../../i18n/ui";
+import { langParam } from "../../../lib";
+import { listPieces, loc, mediaUrl } from "../../../server/db";
 
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+if (!lang) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-const pieces = byOrder(await getCollection("woodworking"));
+const pieces = (await listPieces()).map((p) => ({
+  ...p,
+  photos: [
+    { src: mediaUrl(p.thumb1 ?? p.photo1), tone: p.tone1, has: !!(p.photo1 || p.tone1) },
+    { src: mediaUrl(p.thumb2 ?? p.photo2), tone: p.tone2, has: !!(p.photo2 || p.tone2) },
+  ].filter((x) => x.has),
+}));
 ---
 <Base lang={lang} title={t("room.wood")} description={t("room.wood.text")} active="off">
   <div class="wrap">
@@ -20,15 +27,17 @@ const pieces = byOrder(await getCollection("woodworking"));
     </header>
     {pieces.length === 0 ? <p class="empty">{t("empty")}</p> : (
       <div class="pieces">
-        {pieces.map(({ data }) => (
+        {pieces.map((p) => (
           <article class="piece">
-            <div class:list={["piece-imgs", { two: data.photos.length === 2 }]}>
-              {data.photos.map((p) => <Photo src={p.src} tone={p.tone} alt={pick(data.title, lang)} />)}
+            <div class:list={["piece-imgs", { two: p.photos.length === 2 }]}>
+              {(p.photos.length ? p.photos : [{ src: undefined, tone: "ph-wood" }]).map((ph) => (
+                <Photo src={ph.src} tone={ph.tone ?? "ph-wood"} alt={loc(p, "title", lang)} />
+              ))}
             </div>
             <div>
-              <span class="kicker">{pick(data.when, lang)}</span>
-              <h2>{pick(data.title, lang)}</h2>
-              <p>{pick(data.note, lang)}</p>
+              {loc(p, "when", lang) && <span class="kicker">{loc(p, "when", lang)}</span>}
+              <h2>{loc(p, "title", lang)}</h2>
+              <p>{loc(p, "note", lang)}</p>
             </div>
           </article>
         ))}

@@ -2,11 +2,14 @@
 import Base from "../../../layouts/Base.astro";
 import Crumbs from "../../../components/Crumbs.astro";
 import SciFiArt from "../../../components/SciFiArt.astro";
-import { href, langPaths, useTranslations, type Lang } from "../../../i18n/ui";
-import { site } from "../../../site.config";
+import { href, useTranslations } from "../../../i18n/ui";
+import { langParam } from "../../../lib";
+import { getSettings } from "../../../server/db";
 
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+if (!lang) return new Response(null, { status: 404 });
+const { book } = await getSettings();
 const t = useTranslations(lang);
 const base = "off-the-clock";
 
@@ -17,7 +20,7 @@ const rooms = [
   { url: href(lang, `${base}/ram`), kicker: t("room.ram.kicker"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
   { url: href(lang, `${base}/woodworking`), kicker: t("room.wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
 ];
-const BookTag = site.book ? "a" : "div";
+const BookTag = book ? "a" : "div";
 ---
 <Base lang={lang} title={t("off.title")} description={t("off.dek")} active="off">
   <div class="wrap">
@@ -39,14 +42,14 @@ const BookTag = site.book ? "a" : "div";
         </a>
       ))}
     </div>
-    <BookTag class="book-room" href={site.book || undefined} rel={site.book ? "noopener" : undefined}>
+    <BookTag class="book-room" href={book || undefined} rel={book ? "noopener" : undefined}>
       <span class="spine" aria-hidden="true"></span>
       <span>
         <span class="kicker">{t("room.book")}</span>
         <h2><i>Carried by tears</i></h2>
         <p>{t("room.book.text")}</p>
       </span>
-      <span class="out">{site.book ? t("room.book.out") : t("room.book.soon")}</span>
+      <span class="out">{book ? t("room.book.out") : t("room.book.soon")}</span>
     </BookTag>
   </div>
 </Base>

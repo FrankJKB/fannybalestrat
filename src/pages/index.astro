@@ -1,4 +1,5 @@
 ---
-// "/" → English home. On Cloudflare, public/_redirects does this before the page is even served.
-return Astro.redirect("/en/");
+// "/" sends visitors to the English site
+export const prerender = false;
+return Astro.redirect("/en/", 302);
 ---
