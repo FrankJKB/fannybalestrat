@@ -9,6 +9,26 @@ export const num = (f: FormData, key: string) => {
 };
 export const month = (f: FormData, key: string) => (/^\d{4}-\d{2}$/.test(str(f, key)) ? str(f, key) : "");
 export const day = (f: FormData, key: string) => (/^\d{4}-\d{2}-\d{2}$/.test(str(f, key)) ? str(f, key) : new Date().toISOString().slice(0, 10));
+/** "15/09/2020" (or with spaces, dashes or dots) → "2020-09-15"; "" when empty. Throws on anything else. */
+const parseDmy = (value: string, label: string) => {
+  if (!value) return "";
+  const m = value.match(/^(\d{1,2})[\s/.-]+(\d{1,2})[\s/.-]+(\d{4})$/);
+  const iso = m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (!m || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) throw new Error(`${label}: use dd/mm/yyyy, e.g. 15/09/2020.`);
+  return iso;
+};
+/** "2020-09-15" → "15/09/2020", for showing a stored date in a form */
+export const toDmy = (iso: string) => (iso ? iso.split("-").reverse().join("/") : "");
+
+/** A trip's start and end dates (stored as YYYY-MM-DD, either may be empty) plus its start month. */
+export const tripDates = (f: FormData) => {
+  const start = parseDmy(str(f, "start_date", 20), "Start date");
+  const end = parseDmy(str(f, "end_date", 20), "End date");
+  if (end && !start) throw new Error("Add a start date as well as the end date.");
+  if (end && end < start) throw new Error("The end date is before the start date.");
+  return { start, end, month: start.slice(0, 7) };
+};
 export const url = (f: FormData, key: string) => {
   const v = str(f, key, 500);
   if (!v) return "";

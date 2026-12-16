@@ -4,21 +4,24 @@ import Crumbs from "../../../components/Crumbs.astro";
 import SciFiArt from "../../../components/SciFiArt.astro";
 import { href, useTranslations } from "../../../i18n/ui";
 import { langParam } from "../../../lib";
-import { getSettings } from "../../../server/db";
+import { getSettings, mediaUrl, type CoverRoom } from "../../../server/db";
 
 export const prerender = false;
 const lang = langParam(Astro.params.lang);
 if (!lang) return new Response(null, { status: 404 });
-const { book } = await getSettings();
+const settings = await getSettings();
+const { book } = settings;
+/** Cover photo chosen in the admin (Room covers), or "" to keep the drawn placeholder */
+const cover = (room: CoverRoom) => mediaUrl(settings[`cover_${room}_thumb`] || settings[`cover_${room}`]);
 const t = useTranslations(lang);
 const base = "off-the-clock";
 
 // Room order: Writing, SciFi Visions, RAM, Woodworking (the book comes last, below)
 const rooms = [
-  { url: href(lang, `${base}/writing`), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
-  { url: href(lang, `${base}/visions`), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
-  { url: href(lang, `${base}/ram`), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
-  { url: href(lang, `${base}/woodworking`), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
+  { url: href(lang, `${base}/writing`), cover: cover("writing"), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
+  { url: href(lang, `${base}/visions`), cover: cover("visions"), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
+  { url: href(lang, `${base}/ram`), cover: cover("ram"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
+  { url: href(lang, `${base}/woodworking`), cover: cover("wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
 ];
 const BookTag = book ? "a" : "div";
 ---
@@ -32,17 +35,18 @@ const BookTag = book ? "a" : "div";
     <div class="hub">
       {rooms.map((r) => (
         <a class="tile" href={r.url}>
-          {r.art === "writing" && <div class="ph ph-writing" aria-hidden="true"><span>&ldquo;&nbsp;&rdquo;</span></div>}
-          {r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
-          {r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
-          {r.art === "wood" && <div class="ph ph-wood" aria-hidden="true"></div>}
+          {r.cover && <div class="ph"><img src={r.cover} alt="" loading="lazy" decoding="async" /></div>}
+          {!r.cover && r.art === "writing" && <div class="ph ph-writing" aria-hidden="true"><span>&ldquo;&nbsp;&rdquo;</span></div>}
+          {!r.cover && r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
+          {!r.cover && r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
+          {!r.cover && r.art === "wood" && <div class="ph ph-wood" aria-hidden="true"></div>}
           <h2>{r.title}</h2>
           <p>{r.text}</p>
         </a>
       ))}
     </div>
     <BookTag class="book-room" href={book || undefined} rel={book ? "noopener" : undefined}>
-      <span class="spine" aria-hidden="true"></span>
+      {cover("book") ? <img class="book-cover" src={cover("book")} alt="" loading="lazy" decoding="async" /> : <span class="spine" aria-hidden="true"></span>}
       <span>
         <span class="kicker">{t("room.book")}</span>
         <h2><i>Carried by tears</i></h2>

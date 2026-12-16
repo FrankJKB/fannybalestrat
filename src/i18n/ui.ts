@@ -65,7 +65,7 @@ export const ui = {
     "pages.page": "Page",
     "room.ram": "RAM",
     "room.ram.title": "RAM — Random Access Memories",
-    "room.ram.text": "Travel photos, one album per trip.",
+    "room.ram.text": "The memory card filled up; these are the keepers.",
     "room.wood": "Woodworking",
     "room.wood.title": "From the workbench",
     "room.wood.text": "Things I've built by hand, one piece at a time.",
@@ -75,7 +75,6 @@ export const ui = {
     "room.book.soon": "Link coming soon",
     "empty": "Nothing here yet. Check back soon.",
 
-    "ram.photos": "photos",
     "ram.allTrips": "← All trips",
     "ram.nextTrip": "Next trip →",
     "writing.allPosts": "← All writing",
@@ -150,7 +149,7 @@ export const ui = {
     "pages.page": "Page",
     "room.ram": "RAM",
     "room.ram.title": "RAM — Random Access Memories",
-    "room.ram.text": "Photos de voyage, un album par voyage.",
+    "room.ram.text": "La carte mémoire a débordé ; voici celles que j'ai gardées.",
     "room.wood": "Menuiserie",
     "room.wood.title": "Depuis l'établi",
     "room.wood.text": "Des objets fabriqués à la main, pièce par pièce.",
@@ -160,7 +159,6 @@ export const ui = {
     "room.book.soon": "Lien bientôt disponible",
     "empty": "Rien pour l'instant. Revenez bientôt.",
 
-    "ram.photos": "photos",
     "ram.allTrips": "← Tous les voyages",
     "ram.nextTrip": "Voyage suivant →",
     "writing.allPosts": "← Tous les écrits",
@@ -204,6 +202,13 @@ export function formatDate(date: Date, lang: Lang, opts: Intl.DateTimeFormatOpti
 
 export function formatMonth(ym: string, lang: Lang) {
   return formatDate(new Date(`${ym}-01T00:00:00Z`), lang, { month: "short", year: "numeric" });
+}
+
+/** Trip dates as months: "Sep 2020", or "Sep 2020 – Oct 2020" when the trip spans two months */
+export function formatTripDates(start: string, end: string, lang: Lang) {
+  if (!start) return "";
+  const from = formatMonth(start.slice(0, 7), lang);
+  return !end || end.slice(0, 7) === start.slice(0, 7) ? from : `${from} – ${formatMonth(end.slice(0, 7), lang)}`;
 }
 
 export const langPaths = () => langs.map((lang) => ({ params: { lang } }));

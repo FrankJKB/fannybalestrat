@@ -1,0 +1,77 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { coverRooms, db, deleteFiles, getSettings, mediaUrl, type CoverRoom } from "../../server/db";
+import { handleActions, storeImages, str } from "../../server/admin";
+
+export const prerender = false;
+
+const labels: Record<CoverRoom, { name: string; hint: string }> = {
+  writing: { name: "Writing", hint: "Card on the Off the clock page, cropped to 3:2." },
+  visions: { name: "SciFi Visions", hint: "Card on the Off the clock page, cropped to 3:2." },
+  ram: { name: "RAM", hint: "Card on the Off the clock page, cropped to 3:2." },
+  wood: { name: "Woodworking", hint: "Card on the Off the clock page, cropped to 3:2." },
+  book: { name: "The book", hint: "Small book cover at the bottom of the Off the clock page, cropped to a 2:3 portrait." },
+};
+
+const setSetting = async (key: string, value: string) =>
+  (await db()).prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(key, value).run();
+
+const roomOf = (f: FormData) => {
+  const room = str(f, "room") as CoverRoom;
+  if (!coverRooms.includes(room)) throw new Error("Unknown room.");
+  return room;
+};
+
+const res = await handleActions(Astro, {
+  upload: async (f) => {
+    const room = roomOf(f);
+    const [img] = await storeImages(f, "covers");
+    if (!img) throw new Error("Choose a photo first.");
+    const s = await getSettings();
+    await setSetting(`cover_${room}`, img.key);
+    await setSetting(`cover_${room}_thumb`, img.thumb ?? "");
+    await deleteFiles(s[`cover_${room}`], s[`cover_${room}_thumb`]);
+    return `${labels[room].name} cover updated`;
+  },
+  remove: async (f) => {
+    const room = roomOf(f);
+    const s = await getSettings();
+    await setSetting(`cover_${room}`, "");
+    await setSetting(`cover_${room}_thumb`, "");
+    await deleteFiles(s[`cover_${room}`], s[`cover_${room}_thumb`]);
+    return `${labels[room].name} cover removed`;
+  },
+});
+if (res) return res;
+const s = await getSettings();
+---
+<Admin title="Room covers" section="covers/">
+  <p class="hint">The photos on the Off the clock page. Without one, a room keeps its drawn placeholder.</p>
+  <div class="items">
+    {coverRooms.map((room) => {
+      const key = s[`cover_${room}_thumb`] || s[`cover_${room}`];
+      return (
+        <div class="item">
+          {key ? <img class="th" src={mediaUrl(key)} alt="" /> : <div class="ph g1" aria-label="No cover yet"></div>}
+          <div>
+            <h3 style="margin:0 0 var(--s-1)">{labels[room].name}</h3>
+            <p class="hint" style="margin:0 0 var(--s-3)">{labels[room].hint}</p>
+            <form method="post" enctype="multipart/form-data" data-upload class="row-actions" style="margin:0">
+              <input type="hidden" name="_action" value="upload" />
+              <input type="hidden" name="room" value={room} />
+              <input type="file" name="file" accept="image/*" data-image required aria-label={`Cover photo for ${labels[room].name}`} />
+              <button class="small">{key ? "Replace" : "Upload"}</button>
+            </form>
+            {key && (
+              <form method="post" class="row-actions" style="margin:var(--s-2) 0 0">
+                <input type="hidden" name="_action" value="remove" />
+                <input type="hidden" name="room" value={room} />
+                <button class="danger small" data-confirm={`Remove the ${labels[room].name} cover?`}>Remove</button>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</Admin>

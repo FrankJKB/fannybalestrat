@@ -24,6 +24,7 @@
   --measure: 38rem;
   --wide: 72rem;
   --radius: 2px;
+  --radius-photo: 6px;
 }
 [data-theme="light"] {
   --bg: #faf8f4; --bg-soft: #f2eee7; --ink: #1c1b19; --muted: #5e5a53; --faint: #736d63;
@@ -255,11 +256,12 @@
   .tile .ph { aspect-ratio: 3 / 2; margin-bottom: var(--s-4); }
   .tile h2 { font-size: 1.75rem; margin: var(--s-2) 0; }
   .tile:hover h2 { color: var(--accent); }
-  .tile p { color: var(--muted); margin: 0; max-width: 40ch; }
+  .tile p { color: var(--muted); margin: 0; }
   .book-room { margin-top: var(--s-16); display: grid; gap: var(--s-4); align-items: center; padding: var(--s-6) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-decoration: none; }
   @media (min-width: 48rem) { .book-room { grid-template-columns: 5rem 1fr auto; gap: var(--s-6); } }
   a.book-room:hover { color: inherit; }
   .book-room .spine { width: 3.25rem; height: 4.5rem; border-radius: 1px 3px 3px 1px; background: linear-gradient(90deg, rgb(0 0 0 / .18) 0 4px, transparent 4px), var(--accent); box-shadow: 2px 3px 0 var(--rule); }
+  .book-room .book-cover { width: 3.25rem; height: 4.875rem; object-fit: cover; border-radius: 1px 3px 3px 1px; box-shadow: 2px 3px 0 var(--rule); }
   .book-room h2 { font-size: 1.375rem; }
   .book-room p { margin: var(--s-1) 0 0; color: var(--muted); font-size: .9375rem; }
   .book-room .out { font-size: .875rem; color: var(--muted); white-space: nowrap; }
@@ -271,17 +273,17 @@
   @media (min-width: 64rem) { .trips { grid-template-columns: repeat(3, 1fr); } }
   .trip-card { text-decoration: none; display: block; }
   .trip-card:hover { color: inherit; }
-  .trip-card .ph { aspect-ratio: 4 / 5; margin-bottom: var(--s-4); transition: transform .4s ease; }
+  .trip-card .ph { aspect-ratio: 16 / 10; border-radius: var(--radius-photo); margin-bottom: var(--s-4); transition: transform .4s ease; }
   .trip-card:hover .ph { transform: translateY(-3px); }
   .trip-card .row { display: flex; justify-content: space-between; gap: var(--s-4); align-items: baseline; }
-  .trip-card h2 { font-size: 1.625rem; margin: var(--s-1) 0 0; }
+  .trip-card h2 { font-size: 1.625rem; margin: 0; }
   .trip-card:hover h2 { color: var(--accent); }
   .trip-card time { font-size: .8125rem; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .trip-card .count { font-size: .8125rem; color: var(--muted); margin: var(--s-1) 0 0; }
   .masonry { columns: 2; column-gap: var(--s-3); }
   @media (min-width: 64rem) { .masonry { columns: 3; } }
   .photo { break-inside: avoid; margin: 0 0 var(--s-4); }
   .photo button { all: unset; display: block; width: 100%; cursor: zoom-in; border-radius: var(--radius); overflow: hidden; }
+  .masonry .photo button, .masonry .photo .ph, .visions .photo button, .visions .ph { border-radius: var(--radius-photo); }
   .photo button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .photo .ph { transition: opacity .3s; }
   .photo button:hover .ph { opacity: .88; }

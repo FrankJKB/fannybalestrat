@@ -15,6 +15,7 @@ export const schema = [
      title_en TEXT NOT NULL, title_fr TEXT NOT NULL DEFAULT '',
      country_en TEXT NOT NULL DEFAULT '', country_fr TEXT NOT NULL DEFAULT '',
      date TEXT NOT NULL DEFAULT '',
+     start_date TEXT NOT NULL DEFAULT '', end_date TEXT NOT NULL DEFAULT '',
      intro_en TEXT NOT NULL DEFAULT '', intro_fr TEXT NOT NULL DEFAULT '',
      cover_id INTEGER,
      created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
