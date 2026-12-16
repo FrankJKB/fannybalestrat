@@ -13,12 +13,12 @@ const { book } = await getSettings();
 const t = useTranslations(lang);
 const base = "off-the-clock";
 
-// Room order: Writing, Sci-fi visions, RAM, Woodworking (the book comes last, below)
+// Room order: Writing, SciFi Visions, RAM, Woodworking (the book comes last, below)
 const rooms = [
-  { url: href(lang, `${base}/writing`), kicker: t("room.writing"), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
-  { url: href(lang, `${base}/visions`), kicker: t("room.visions"), title: t("room.visions.title"), text: t("room.visions.text"), art: "scifi" },
-  { url: href(lang, `${base}/ram`), kicker: t("room.ram.kicker"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
-  { url: href(lang, `${base}/woodworking`), kicker: t("room.wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
+  { url: href(lang, `${base}/writing`), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
+  { url: href(lang, `${base}/visions`), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
+  { url: href(lang, `${base}/ram`), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
+  { url: href(lang, `${base}/woodworking`), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
 ];
 const BookTag = book ? "a" : "div";
 ---
@@ -36,7 +36,6 @@ const BookTag = book ? "a" : "div";
           {r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
           {r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
           {r.art === "wood" && <div class="ph ph-wood" aria-hidden="true"></div>}
-          <span class="kicker">{r.kicker}</span>
           <h2>{r.title}</h2>
           <p>{r.text}</p>
         </a>

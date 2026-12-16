@@ -1,0 +1,77 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import Crumbs from "../../../../components/Crumbs.astro";
+import SciFiArt from "../../../../components/SciFiArt.astro";
+import Lightbox from "../../../../components/Lightbox.astro";
+import { href, useTranslations } from "../../../../i18n/ui";
+import { langParam } from "../../../../lib";
+import { listVisionsPage, loc, mediaUrl } from "../../../../server/db";
+
+export const prerender = false;
+const lang = langParam(Astro.params.lang);
+if (!lang) return new Response(null, { status: 404 });
+const t = useTranslations(lang);
+
+/** Images per page: 4 rows of 3 on desktop, 6 rows of 2 on tablets */
+const PER_PAGE = 12;
+const INSTAGRAM = "https://www.instagram.com/scifi.visions.ai/";
+const baseUrl = href(lang, "off-the-clock/visions");
+const pageUrl = (n: number) => (n === 1 ? baseUrl : `${baseUrl}${n}/`);
+
+// /visions/ is page 1, /visions/2/ is page 2, and so on
+const param = Astro.params.page;
+if (param !== undefined && !/^[1-9]\d{0,4}$/.test(param)) return new Response(null, { status: 404 });
+const page = param ? Number(param) : 1;
+if (param === "1") return Astro.redirect(baseUrl, 301);
+
+const { items: visions, total } = await listVisionsPage(page, PER_PAGE);
+const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+if (page > pages) return new Response(null, { status: 404 });
+
+const title = page > 1 ? `${t("room.visions")} · ${t("pages.page")} ${page}` : t("room.visions");
+const offset = (page - 1) * PER_PAGE;
+---
+<Base lang={lang} title={title} description={t("room.visions.text")} active="off">
+  <div class="wrap">
+    <header class="page-head">
+      <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.visions") }]} />
+      <h1>{t("room.visions")}</h1>
+      <p class="dek dek-wide">{t("room.visions.text")}</p>
+      <p class="insta">{t("visions.instagram")} <a href={INSTAGRAM} rel="noopener" target="_blank">@scifi.visions.ai&nbsp;↗</a></p>
+    </header>
+    {visions.length === 0 ? <p class="empty">{t("empty")}</p> : (
+      <div class="visions" data-gallery>
+        {visions.map((v, i) => {
+          const story = loc(v, "story", lang);
+          const label = story || `${t("room.visions")} ${offset + i + 1}`;
+          return (
+            <figure class="photo">
+              <button type="button" aria-label={`${t("lightbox.open")}: ${label}`}>
+                <div class="ph">
+                  {v.key
+                    ? <img src={mediaUrl(v.thumb_key ?? v.key)} data-full={mediaUrl(v.key)} alt={label} loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                    : <SciFiArt art={v.art ?? "ringed"} label={label} />}
+                </div>
+              </button>
+              {story && <figcaption>{story}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    )}
+    {pages > 1 && (
+      <nav class="pagination" aria-label={t("pages.label")}>
+        {page > 1 ? <a class="step" href={pageUrl(page - 1)} rel="prev">{t("pages.prev")}</a> : <span class="step" aria-hidden="true"></span>}
+        <ol>
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <li>{n === page
+              ? <span aria-current="page">{n}</span>
+              : <a href={pageUrl(n)} aria-label={`${t("pages.page")} ${n}`}>{n}</a>}</li>
+          ))}
+        </ol>
+        {page < pages ? <a class="step next" href={pageUrl(page + 1)} rel="next">{t("pages.next")}</a> : <span class="step" aria-hidden="true"></span>}
+      </nav>
+    )}
+  </div>
+  <Lightbox lang={lang} />
+</Base>
