@@ -23,10 +23,9 @@ const en = {
   "about.title": "About",
   "about.heading": "A developer who likes things quiet and well made.",
   "about.bio": [
-    "I'm a tech enthusiast with a background in aerospace engineering. I've been making websites for about ten years and have spent the last four working in tech, across full-stack development, agile project delivery and process optimization. Day to day that means Angular on the front end, with a solid grounding in Java behind it.",
-    "What drives me is using technology to improve how people work and interact with systems. I love learning, I love working as a team, and I like interfaces that are clean and just work. I'm fluent in French, English and Spanish.",
-    "I'm at home with the way software is built today, alongside AI: I use AI assistants to explore ideas, prototype, review and ship faster, while keeping a developer's judgment on the result. The tools change every few months, and I adapt quickly to whatever comes next.",
-    "Outside work I'm a science-fiction nerd with a soft spot for paradoxes. I dance, box, play the piano, read about psychology, build things out of wood and travel. I also ride motorcycles, read a lot of books and never say no to a board game. It all keeps me curious, creative and balanced.",
+    "I'm a tech enthusiast with a background in aerospace engineering. I've been building websites for ten years, the last four professionally in tech: full-stack development, agile delivery and process optimization, mostly with Angular and Java.",
+    "I like using technology to improve how people work. I'm at home building software alongside AI: I use it to explore, prototype and ship faster, and I adapt quickly as the tools change. Fluent in French, English and Spanish.",
+    "Outside work: science-fiction nerd with a soft spot for paradoxes. I dance, box, play the piano, build things out of wood, ride motorcycles and travel, with books, board games and psychology in between.",
   ],
   "skills.core": "Core",
   "skills.also": "Also",

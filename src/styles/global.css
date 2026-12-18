@@ -127,7 +127,7 @@
   .caret.done { animation: blink 1.1s steps(1) 3 forwards; }
   @keyframes blink { 50% { opacity: 0; } }
   .hero-meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin-top: var(--s-8); }
-  .intro { font: 400 1.25rem/1.65 var(--font-serif); max-width: var(--measure); }
+  .intro { font: 400 1.25rem/1.65 var(--font-serif); }
   .home-sec { margin-top: var(--s-16); }
 
   /* ---------- Section heading ---------- */
