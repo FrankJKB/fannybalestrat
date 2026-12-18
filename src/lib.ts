@@ -6,7 +6,7 @@ const inLang = <T extends { id: string }>(entries: T[], lang: Lang) => entries.f
 export const slugOf = (id: string) => id.split("/").slice(1).join("/");
 
 export async function getProjects(lang: Lang) {
-  return inLang(await getCollection("projects"), lang).sort((a, b) => a.data.order - b.data.order);
+  return inLang(await getCollection("projects"), lang).filter((p) => !p.data.hidden).sort((a, b) => a.data.order - b.data.order);
 }
 
 /** For pages rendered on demand: the language from the URL, or null if it isn't one we serve */

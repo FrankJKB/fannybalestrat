@@ -11,6 +11,7 @@ image: ../../../assets/projects/neighborhoods.png
 imageAlt: Clustered neighborhoods shown on a map
 caption: Neighborhood clusters on a map.
 short: true
+hidden: true
 ---
 
 Uses k-means and hierarchical clustering. Built for the IBM Data Science certificate.

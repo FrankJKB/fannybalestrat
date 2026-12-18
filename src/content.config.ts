@@ -23,6 +23,8 @@ const projects = defineCollection({
       source: z.string().url().optional(),
       short: z.boolean().default(false),
       featured: z.boolean().default(false),
+      /** Kept in the repo but not shown on the site */
+      hidden: z.boolean().default(false),
     }),
 });
 

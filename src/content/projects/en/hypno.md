@@ -2,7 +2,7 @@
 title: Hypno Bien Être
 order: 1
 year: "2025"
-dek: A website for a hypnotherapy practice, calm and trustworthy, on the practitioner's own domain.
+dek: A calm, trustworthy website for a hypnotherapy practice.
 summary: A calm, trustworthy website for a hypnotherapy practice.
 role: Design, development, launch
 type: Client website

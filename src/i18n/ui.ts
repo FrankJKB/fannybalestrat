@@ -17,16 +17,17 @@ const en = {
 
   "hero.line1": "Hi, I'm Fanny.",
   "hero.line2": "Front-end developer. Angular by day, curious about everything else.",
-  "hero.intro": "I've been building for the web for ten years, the last five of them professionally in tech. These days I work mostly in Angular, with a solid grounding in Java. This site is where I keep the things I make, at work and off the clock.",
-  "hero.meta": ["10 yrs web", "5 yrs in tech", "Angular · TypeScript · Java"],
+  "hero.intro": "I've been building for the web for ten years, the last four of them professionally in tech. These days I work mostly in Angular, with a solid grounding in Java. This site is where I keep the things I make, at work and off the clock.",
+  "hero.meta": ["10 yrs web", "4 yrs in tech", "Angular · Java"],
 
   "about.title": "About",
   "about.heading": "A developer who likes things quiet and well made.",
   "about.bio": [
-    "I'm a front-end developer who likes clean interfaces and the quiet satisfaction of things that just work. I've been making websites for about ten years and have spent the last five working in tech, mostly with Angular and with a good grounding in Java.",
-    "Outside work I'm a science-fiction nerd with a soft spot for paradoxes. I travel, take photos, generate sci-fi images, build small things out of wood, ride motorcycles and read a lot. Psychology, boxing, music and board games fill in the gaps.",
+    "I'm a tech enthusiast with a background in aerospace engineering. I've been making websites for about ten years and have spent the last four working in tech, across full-stack development, agile project delivery and process optimization. Day to day that means Angular on the front end, with a solid grounding in Java behind it.",
+    "What drives me is using technology to improve how people work and interact with systems. I love learning, I love working as a team, and I like interfaces that are clean and just work. I'm fluent in French, English and Spanish.",
+    "I'm at home with the way software is built today, alongside AI: I use AI assistants to explore ideas, prototype, review and ship faster, while keeping a developer's judgment on the result. The tools change every few months, and I adapt quickly to whatever comes next.",
+    "Outside work I'm a science-fiction nerd with a soft spot for paradoxes. I dance, box, play the piano, read about psychology, build things out of wood and travel. I also ride motorcycles, read a lot of books and never say no to a board game. It all keeps me curious, creative and balanced.",
   ],
-  "about.photo": "Photo coming soon",
   "skills.core": "Core",
   "skills.also": "Also",
   "skills.ways": "Ways of working",

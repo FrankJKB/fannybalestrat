@@ -16,9 +16,8 @@ const [settings, certs] = await Promise.all([getSettings(), listCerts()]);
 const skills = [
   { title: t("skills.core"), items: ["Angular", "TypeScript", "JavaScript", "RxJS", "HTML & CSS"] },
   { title: t("skills.also"), items: ["Java", "Spring Boot", "REST APIs", "MySQL", "Docker"] },
-  { title: t("skills.ways"), items: ["Agile", "Code review", "Accessibility", "Responsive design"] },
+  { title: t("skills.ways"), items: ["Agile", "AI-assisted development", "Code review", "Accessibility", "Responsive design"] },
 ];
-const portrait = mediaUrl(settings.portrait);
 const cv = mediaUrl(settings.cv);
 ---
 <Base lang={lang} active="home">
@@ -37,16 +36,8 @@ const cv = mediaUrl(settings.cv);
   <section class="wrap home-sec" id="about" aria-labelledby="about-title">
     <div class="sec-head"><h2 id="about-title">{t("about.title")}</h2></div>
     <div class="about">
-      <figure class="portrait">
-        {portrait ? <img src={portrait} alt="Fanny Balestrat" /> : (
-          <>
-            <span class="mono" aria-hidden="true">FB</span>
-            <figcaption>{t("about.photo")}</figcaption>
-          </>
-        )}
-      </figure>
+      <h3 class="about-heading">{t("about.heading")}</h3>
       <div>
-        <h3 class="about-heading">{t("about.heading")}</h3>
         <div class="prose">{t("about.bio").map((p) => <p>{p}</p>)}</div>
         <div class="skills">
           {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
