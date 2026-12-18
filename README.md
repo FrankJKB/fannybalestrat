@@ -29,9 +29,10 @@ Edited at **/admin/** (stored in Cloudflare D1, photos and files in R2):
 | Portrait, CV (PDF), Credly and Amazon links, certifications | Profile |
 | Blog posts (Markdown, EN and FR, drafts) | Writing |
 | Sci-fi images and their descriptions | SciFi Visions |
+| Drawings and their optional descriptions | Drawings |
 | RAM trips (title, dates, intro) and their photos, captions, cover | RAM trips |
 | Cover photos for the Off the clock rooms and the book | Room covers |
-| Woodworking pieces | Woodworking |
+| Woodworking pieces, their photos (any number) and main photo | Woodworking |
 
 Edited in the code:
 

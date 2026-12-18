@@ -10,6 +10,7 @@ const nav = [
   ["profile/", "Profile"],
   ["writing/", "Writing"],
   ["visions/", "SciFi Visions"],
+  ["drawings/", "Drawings"],
   ["trips/", "RAM trips"],
   ["covers/", "Room covers"],
   ["woodworking/", "Woodworking"],
@@ -92,6 +93,8 @@ const nav = [
   .stats b { display: block; font: 400 2.25rem/1 var(--font-serif); margin-bottom: var(--s-2); }
   .items { display: grid; gap: var(--s-4); }
   .item { display: grid; gap: var(--s-4); grid-template-columns: 7rem 1fr; border: 1px solid var(--rule); border-radius: 6px; padding: var(--s-4); }
+  .piece-photos { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-bottom: var(--s-4); }
+  .piece-photo img, .piece-photo .ph { width: 9rem; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; }
   .item .ph, .item img.th { width: 7rem; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
   .thumbs { display: flex; gap: var(--s-2); }
   .thumbs .ph, .thumbs img { width: 7rem; aspect-ratio: 4/3; object-fit: cover; border-radius: 4px; }

@@ -1,5 +1,9 @@
 ---
-/** Full-screen viewer for the first [data-gallery] on the page. Each item: .photo > button > .ph, plus a figcaption. */
+/**
+ * Full-screen viewer. Each [data-gallery] on the page is browsed on its own. Its items are .photo elements
+ * (> button > .ph, plus an optional figcaption whose <b>, if any, is the caption). Items may be [hidden]:
+ * they are not shown in the page but are part of their gallery (e.g. the in-progress photos of a woodworking piece).
+ */
 import { useTranslations, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
@@ -18,11 +22,13 @@ const t = useTranslations(Astro.props.lang);
 
 <script>
   const lb = document.getElementById("lightbox") as HTMLDialogElement | null;
-  const gallery = document.querySelector("[data-gallery]");
-  if (lb && gallery) {
+  const galleries = Array.from(document.querySelectorAll<HTMLElement>("[data-gallery]"));
+  if (lb && galleries.length) {
     const img = document.getElementById("lb-img")!;
     const cap = document.getElementById("lb-cap")!;
-    const photos = Array.from(gallery.querySelectorAll<HTMLElement>(".photo"));
+    const prev = document.getElementById("lb-prev")!;
+    const next = document.getElementById("lb-next")!;
+    let photos: HTMLElement[] = [];
     let idx = 0;
     const show = (i: number) => {
       idx = (i + photos.length) % photos.length;
@@ -30,23 +36,36 @@ const t = useTranslations(Astro.props.lang);
       const clone = ph.cloneNode(true) as HTMLElement;
       clone.removeAttribute("role");
       clone.removeAttribute("aria-label");
-      // Keep the photo's own shape, as large as fits in 92% of the width and 78% of the height
+      // Keep the photo's own shape, as large as fits in 92% of the width and 78% of the height.
+      // Use the photo's real shape (data-ratio) when the page states it, since the page may show it trimmed
+      // or not at all (hidden); else its shape in the page; else let the image size itself.
       const r = ph.getBoundingClientRect();
-      const ratio = r.width / r.height || 1;
-      clone.style.aspectRatio = String(ratio);
-      clone.style.width = `min(100%, calc(78vh * ${ratio}))`;
+      const ratio = Number(ph.dataset.ratio) || (r.width && r.height ? r.width / r.height : 0);
       clone.style.marginInline = "auto";
       const im = clone.querySelector("img");
+      if (ratio) {
+        clone.style.aspectRatio = String(ratio);
+        clone.style.width = `min(100%, calc(78vh * ${ratio}))`;
+      } else {
+        clone.style.aspectRatio = "auto";
+        clone.style.width = "fit-content";
+        clone.style.maxWidth = "100%";
+        if (im) { im.style.maxHeight = "78vh"; im.style.width = "auto"; im.style.height = "auto"; }
+      }
       if (im) { im.loading = "eager"; if (im.dataset.full) im.src = im.dataset.full; }
       img.replaceChildren(clone);
       const fc = photos[idx].querySelector("figcaption");
-      const title = fc?.querySelector("b")?.textContent ?? fc?.textContent ?? "";
-      cap.textContent = `${title.trim()} — ${idx + 1} / ${photos.length}`;
+      const title = (fc?.querySelector("b")?.textContent ?? fc?.textContent ?? "").trim();
+      prev.hidden = next.hidden = photos.length < 2;
+      cap.textContent = photos.length > 1 ? `${title}${title ? " — " : ""}${idx + 1} / ${photos.length}` : title;
     };
-    photos.forEach((p, i) => p.querySelector("button")?.addEventListener("click", () => { show(i); lb.showModal(); }));
+    for (const gallery of galleries) {
+      const items = Array.from(gallery.querySelectorAll<HTMLElement>(".photo"));
+      items.forEach((p, i) => p.querySelector("button")?.addEventListener("click", () => { photos = items; show(i); lb.showModal(); }));
+    }
     document.getElementById("lb-close")!.addEventListener("click", () => lb.close());
-    document.getElementById("lb-prev")!.addEventListener("click", () => show(idx - 1));
-    document.getElementById("lb-next")!.addEventListener("click", () => show(idx + 1));
+    prev.addEventListener("click", () => show(idx - 1));
+    next.addEventListener("click", () => show(idx + 1));
     lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
     lb.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") show(idx - 1);

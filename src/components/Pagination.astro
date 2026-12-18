@@ -1,0 +1,21 @@
+---
+/** Previous / numbered pages / next links. Page 1 is `base`, page n is `base` + "n/". */
+import { useTranslations, type Lang } from "../i18n/ui";
+interface Props { lang: Lang; page: number; pages: number; base: string }
+const { lang, page, pages, base } = Astro.props;
+const t = useTranslations(lang);
+const pageUrl = (n: number) => (n === 1 ? base : `${base}${n}/`);
+---
+{pages > 1 && (
+  <nav class="pagination" aria-label={t("pages.label")}>
+    {page > 1 ? <a class="step" href={pageUrl(page - 1)} rel="prev">{t("pages.prev")}</a> : <span class="step" aria-hidden="true"></span>}
+    <ol>
+      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+        <li>{n === page
+          ? <span aria-current="page">{n}</span>
+          : <a href={pageUrl(n)} aria-label={`${t("pages.page")} ${n}`}>{n}</a>}</li>
+      ))}
+    </ol>
+    {page < pages ? <a class="step next" href={pageUrl(page + 1)} rel="next">{t("pages.next")}</a> : <span class="step" aria-hidden="true"></span>}
+  </nav>
+)}

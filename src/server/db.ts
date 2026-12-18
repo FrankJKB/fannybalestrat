@@ -34,6 +34,20 @@ async function migrate(d: D1) {
   for (const col of ["start_date", "end_date"]) {
     if (!cols.has(col)) await d.prepare(`ALTER TABLE trips ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run();
   }
+  const pieceCols = new Set((await d.prepare("PRAGMA table_info(pieces)").all<{ name: string }>()).results.map((c) => c.name));
+  if (!pieceCols.has("main_photo_id")) await d.prepare("ALTER TABLE pieces ADD COLUMN main_photo_id INTEGER").run();
+}
+
+/** Moves photos stored in the old photo1/photo2 columns of a piece into piece_photos (once: the columns are then cleared). */
+async function movePiecePhotos(d: D1) {
+  const old = (await d.prepare("SELECT * FROM pieces WHERE photo1 IS NOT NULL OR tone1 IS NOT NULL OR photo2 IS NOT NULL OR tone2 IS NOT NULL").all<Piece>()).results;
+  for (const p of old) {
+    const pairs = [[p.photo1, p.thumb1, p.tone1], [p.photo2, p.thumb2, p.tone2]].filter(([k, , t]) => k || t);
+    for (const [i, [key, thumb, tone]] of pairs.entries()) {
+      await d.prepare("INSERT INTO piece_photos (piece_id, key, thumb_key, tone, position) VALUES (?, ?, ?, ?, ?)").bind(p.id, key, thumb, tone, i).run();
+    }
+    await d.prepare("UPDATE pieces SET photo1 = NULL, thumb1 = NULL, tone1 = NULL, photo2 = NULL, thumb2 = NULL, tone2 = NULL WHERE id = ?").bind(p.id).run();
+  }
 }
 
 export async function db(): Promise<D1> {
@@ -43,6 +57,7 @@ export async function db(): Promise<D1> {
     for (const sql of schema) await d.prepare(sql).run();
     await migrate(d);
     if (import.meta.env.DEV) await seed(d);
+    await movePiecePhotos(d);
     // Trips saved before start/end dates existed: start on the 1st of their month
     await d.prepare("UPDATE trips SET start_date = date || '-01' WHERE start_date = '' AND date != ''").run();
   })().catch((e) => { ready = null; throw e; });
@@ -71,12 +86,20 @@ export interface Photo {
   id: number; trip_id: number; key: string | null; thumb_key: string | null; width: number | null; height: number | null;
   tone: string | null; caption_en: string; caption_fr: string; position: number;
 }
+export interface Drawing {
+  id: number; key: string; thumb_key: string | null; width: number | null; height: number | null;
+  desc_en: string; desc_fr: string; position: number;
+}
+export interface PiecePhoto {
+  id: number; piece_id: number; key: string | null; thumb_key: string | null; width: number | null; height: number | null; tone: string | null; position: number;
+}
 export interface Vision {
   id: number; key: string | null; thumb_key: string | null; width: number | null; height: number | null; art: string | null;
   title_en: string; title_fr: string; story_en: string; story_fr: string; position: number;
 }
 export interface Piece {
-  id: number; title_en: string; title_fr: string; when_en: string; when_fr: string; note_en: string; note_fr: string;
+  /** photo1…tone2 are from before piece_photos and are empty once moved there */
+  id: number; main_photo_id: number | null; title_en: string; title_fr: string; when_en: string; when_fr: string; note_en: string; note_fr: string;
   photo1: string | null; thumb1: string | null; tone1: string | null; photo2: string | null; thumb2: string | null; tone2: string | null;
   position: number;
 }
@@ -86,7 +109,7 @@ export interface Post {
 }
 export interface Cert { id: number; name: string; issuer: string; year: string; position: number }
 /** The Off the clock rooms (and the book) that can have a cover photo */
-export const coverRooms = ["writing", "visions", "ram", "wood", "book"] as const;
+export const coverRooms = ["writing", "visions", "drawings", "ram", "wood", "book"] as const;
 export type CoverRoom = (typeof coverRooms)[number];
 type CoverKeys = { [R in CoverRoom as `cover_${R}` | `cover_${R}_thumb`]: string };
 export interface Settings extends CoverKeys { credly: string; book: string; cv: string; portrait: string }
@@ -145,8 +168,28 @@ export async function listVisionsPage(page: number, perPage: number) {
   return { items, total };
 }
 
+/** Woodworking pieces, each with its photos: the main one first, then the others in order */
 export async function listPieces() {
-  return (await (await db()).prepare("SELECT * FROM pieces ORDER BY position, id").all<Piece>()).results;
+  const d = await db();
+  const pieces = (await d.prepare("SELECT * FROM pieces ORDER BY position, id").all<Piece>()).results;
+  const photos = (await d.prepare("SELECT * FROM piece_photos ORDER BY position, id").all<PiecePhoto>()).results;
+  return pieces.map((p) => {
+    const own = photos.filter((ph) => ph.piece_id === p.id);
+    const main = own.find((ph) => ph.id === p.main_photo_id) ?? own[0];
+    return { ...p, main: main ?? null, photos: main ? [main, ...own.filter((ph) => ph !== main)] : [], ordered: own };
+  });
+}
+
+export async function listDrawings() {
+  return (await (await db()).prepare("SELECT * FROM drawings ORDER BY position, id").all<Drawing>()).results;
+}
+
+/** One page of drawings, plus the total count for the page links */
+export async function listDrawingsPage(page: number, perPage: number) {
+  const d = await db();
+  const total = (await d.prepare("SELECT COUNT(*) AS n FROM drawings").first<{ n: number }>())?.n ?? 0;
+  const items = (await d.prepare("SELECT * FROM drawings ORDER BY position, id LIMIT ? OFFSET ?").bind(perPage, (page - 1) * perPage).all<Drawing>()).results;
+  return { items, total };
 }
 
 export async function listPosts(lang?: "en" | "fr", { drafts = false } = {}) {
@@ -174,7 +217,7 @@ export async function getTranslation(post: Post) {
 export async function counts() {
   const d = await db();
   const one = async (t: string) => ((await d.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n ?? 0);
-  return { trips: await one("trips"), photos: await one("photos"), visions: await one("visions"), pieces: await one("pieces"), posts: await one("posts") };
+  return { trips: await one("trips"), photos: await one("photos"), visions: await one("visions"), drawings: await one("drawings"), pieces: await one("pieces"), posts: await one("posts") };
 }
 
 // ---------- Helpers for writes ----------
@@ -190,7 +233,7 @@ export async function nextPosition(table: string, where = "", ...args: unknown[]
 }
 
 /** Swap an item with its neighbour (dir -1 = up, 1 = down) inside an ordered list */
-export async function move(table: "photos" | "visions" | "pieces" | "certifications", id: number, dir: -1 | 1, scope?: { col: string; value: unknown }) {
+export async function move(table: "photos" | "visions" | "drawings" | "pieces" | "piece_photos" | "certifications", id: number, dir: -1 | 1, scope?: { col: string; value: unknown }) {
   const d = await db();
   const where = scope ? `WHERE ${scope.col} = ?` : "";
   const stmt = d.prepare(`SELECT id, position FROM ${table} ${where} ORDER BY position, id`);

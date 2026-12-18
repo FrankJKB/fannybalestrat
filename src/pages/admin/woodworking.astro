@@ -1,43 +1,70 @@
 ---
 import Admin from "../../layouts/Admin.astro";
-import { db, deleteFiles, listPieces, mediaUrl, move, nextPosition, type Piece } from "../../server/db";
-import { handleActions, num, storeImages, str } from "../../server/admin";
+import { db, deleteFiles, listPieces, mediaUrl, move, nextPosition, type PiecePhoto } from "../../server/db";
+import { handleActions, num, storeImages, str, type Stored } from "../../server/admin";
 
 export const prerender = false;
 
 const fields = (f: FormData) => [
   str(f, "title_en", 200) || "Untitled", str(f, "title_fr", 200), str(f, "when_en", 100), str(f, "when_fr", 100), str(f, "note_en", 3000), str(f, "note_fr", 3000),
 ];
-const getPiece = async (id: number | null) => (await db()).prepare("SELECT * FROM pieces WHERE id = ?").bind(id).first<Piece>();
+
+const addPhotos = async (pieceId: number, imgs: Stored[]) => {
+  const d = await db();
+  let pos = await nextPosition("piece_photos", "WHERE piece_id = ?", pieceId);
+  for (const img of imgs) {
+    await d.prepare("INSERT INTO piece_photos (piece_id, key, thumb_key, width, height, position) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(pieceId, img.key, img.thumb, img.width, img.height, pos++).run();
+  }
+};
+
+const photoOf = async (f: FormData) => {
+  const p = await (await db()).prepare("SELECT * FROM piece_photos WHERE id = ?").bind(num(f, "photo")).first<PiecePhoto>();
+  if (!p) throw new Error("That photo no longer exists.");
+  return p;
+};
 
 const res = await handleActions(Astro, {
   add: async (f) => {
     const imgs = await storeImages(f, "wood");
-    const d = await db();
-    await d.prepare("INSERT INTO pieces (title_en, title_fr, when_en, when_fr, note_en, note_fr, photo1, thumb1, photo2, thumb2, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(...fields(f), imgs[0]?.key ?? null, imgs[0]?.thumb ?? null, imgs[1]?.key ?? null, imgs[1]?.thumb ?? null, await nextPosition("pieces")).run();
-    // Only two photos are shown per piece; drop any extras that were uploaded
-    await deleteFiles(...imgs.slice(2).flatMap((i) => [i.key, i.thumb]));
-    return "Piece added";
+    const { meta } = await (await db()).prepare("INSERT INTO pieces (title_en, title_fr, when_en, when_fr, note_en, note_fr, position) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(...fields(f), await nextPosition("pieces")).run();
+    await addPhotos(meta.last_row_id, imgs);
+    return imgs.length ? "Piece added: the first photo is its main one" : "Piece added: now add its photos";
   },
   save: async (f) => {
     await (await db()).prepare("UPDATE pieces SET title_en = ?, title_fr = ?, when_en = ?, when_fr = ?, note_en = ?, note_fr = ? WHERE id = ?").bind(...fields(f), num(f, "id")).run();
   },
-  photos: async (f) => {
+  addPhotos: async (f) => {
     const id = num(f, "id");
-    const old = await getPiece(id);
-    if (!old) throw new Error("That piece no longer exists.");
+    if (!id || !(await (await db()).prepare("SELECT 1 FROM pieces WHERE id = ?").bind(id).first())) throw new Error("That piece no longer exists.");
     const imgs = await storeImages(f, "wood");
-    if (!imgs.length) throw new Error("Choose one or two photos.");
-    await (await db()).prepare("UPDATE pieces SET photo1 = ?, thumb1 = ?, tone1 = NULL, photo2 = ?, thumb2 = ?, tone2 = NULL WHERE id = ?")
-      .bind(imgs[0].key, imgs[0].thumb, imgs[1]?.key ?? null, imgs[1]?.thumb ?? null, id).run();
-    await deleteFiles(old.photo1, old.thumb1, old.photo2, old.thumb2, ...imgs.slice(2).flatMap((i) => [i.key, i.thumb]));
-    return "Photos replaced";
+    if (!imgs.length) throw new Error("Choose at least one photo.");
+    await addPhotos(id, imgs);
+    return `${imgs.length} photo${imgs.length > 1 ? "s" : ""} added`;
+  },
+  main: async (f) => {
+    const p = await photoOf(f);
+    await (await db()).prepare("UPDATE pieces SET main_photo_id = ? WHERE id = ?").bind(p.id, p.piece_id).run();
+    return "Main photo set";
+  },
+  photoUp: async (f) => { const p = await photoOf(f); await move("piece_photos", p.id, -1, { col: "piece_id", value: p.piece_id }); return "Moved"; },
+  photoDown: async (f) => { const p = await photoOf(f); await move("piece_photos", p.id, 1, { col: "piece_id", value: p.piece_id }); return "Moved"; },
+  deletePhoto: async (f) => {
+    const p = await photoOf(f);
+    const d = await db();
+    await d.prepare("UPDATE pieces SET main_photo_id = NULL WHERE id = ? AND main_photo_id = ?").bind(p.piece_id, p.id).run();
+    await d.prepare("DELETE FROM piece_photos WHERE id = ?").bind(p.id).run();
+    await deleteFiles(p.key, p.thumb_key);
+    return "Photo deleted";
   },
   delete: async (f) => {
-    const old = await getPiece(num(f, "id"));
-    await (await db()).prepare("DELETE FROM pieces WHERE id = ?").bind(num(f, "id")).run();
-    await deleteFiles(old?.photo1, old?.thumb1, old?.photo2, old?.thumb2);
+    const id = num(f, "id");
+    const d = await db();
+    const photos = (await d.prepare("SELECT key, thumb_key FROM piece_photos WHERE piece_id = ?").bind(id).all<PiecePhoto>()).results;
+    await d.prepare("DELETE FROM piece_photos WHERE piece_id = ?").bind(id).run();
+    await d.prepare("DELETE FROM pieces WHERE id = ?").bind(id).run();
+    await deleteFiles(...photos.flatMap((p) => [p.key, p.thumb_key]));
     return "Piece deleted";
   },
   up: async (f) => { await move("pieces", num(f, "id")!, -1); return "Moved"; },
@@ -59,7 +86,8 @@ const pieces = await listPieces();
         <label>Note (English) <textarea name="note_en"></textarea></label>
         <label>Note (français) <textarea name="note_fr"></textarea></label>
       </div>
-      <label>One or two photos <input type="file" name="file" accept="image/*" multiple data-image /></label>
+      <label>Photos <input type="file" name="file" accept="image/*" multiple data-image /></label>
+      <p class="hint" style="margin:0">As many as you like: the finished piece and in-progress shots. The first one is the main photo; you can change it below.</p>
       <div><button>Add piece</button></div>
     </form>
   </section>
@@ -68,10 +96,6 @@ const pieces = await listPieces();
   <div class="items">
     {pieces.map((p, i) => (
       <div class="card-box" style="margin:0">
-        <div class="thumbs" style="margin-bottom:var(--s-4)">
-          {[[p.thumb1 ?? p.photo1, p.tone1], [p.thumb2 ?? p.photo2, p.tone2]].filter(([k, t]) => k || t).map(([k, t]) =>
-            k ? <img src={mediaUrl(k)} alt="" /> : <div class:list={["ph", t]}></div>)}
-        </div>
         <form method="post" class="fields two">
           <input type="hidden" name="id" value={p.id} />
           <label>Title (English) <input type="text" name="title_en" value={p.title_en} /></label>
@@ -82,15 +106,31 @@ const pieces = await listPieces();
           <label>Note (français) <textarea name="note_fr">{p.note_fr}</textarea></label>
           <div class="row-actions" style="grid-column:1/-1;margin:0">
             <button name="_action" value="save" class="small">Save</button>
-            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
-            {i < pieces.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
-            <button name="_action" value="delete" class="danger small" data-confirm={`Delete “${p.title_en}” and its photos?`}>Delete</button>
+            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move piece up">↑</button>}
+            {i < pieces.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move piece down">↓</button>}
+            <button name="_action" value="delete" class="danger small" data-confirm={`Delete “${p.title_en}” and its ${p.photos.length} photos?`}>Delete piece</button>
           </div>
         </form>
+
+        <h3 style="margin:var(--s-6) 0 var(--s-3)">Photos ({p.photos.length})</h3>
+        <div class="piece-photos">
+          {p.ordered.map((ph, j) => (
+            <form method="post" class="piece-photo">
+              <input type="hidden" name="photo" value={ph.id} />
+              {ph.key ? <img src={mediaUrl(ph.thumb_key ?? ph.key)} alt="" /> : <div class:list={["ph", ph.tone ?? "ph-wood"]}></div>}
+              <div class="row-actions" style="margin:var(--s-2) 0 0">
+                {ph.id === p.main?.id ? <span class="badge">Main</span> : <button name="_action" value="main" class="ghost small">Make main</button>}
+                {j > 0 && <button name="_action" value="photoUp" class="ghost small" aria-label="Move photo earlier">←</button>}
+                {j < p.ordered.length - 1 && <button name="_action" value="photoDown" class="ghost small" aria-label="Move photo later">→</button>}
+                <button name="_action" value="deletePhoto" class="danger small" data-confirm="Delete this photo?" aria-label="Delete photo">✕</button>
+              </div>
+            </form>
+          ))}
+        </div>
         <form method="post" enctype="multipart/form-data" data-upload class="row-actions">
-          <input type="hidden" name="_action" value="photos" />
+          <input type="hidden" name="_action" value="addPhotos" />
           <input type="hidden" name="id" value={p.id} />
-          <label style="display:flex;gap:var(--s-2);align-items:center">Replace photos <input type="file" name="file" accept="image/*" multiple data-image required /></label>
+          <label style="display:flex;gap:var(--s-2);align-items:center">Add photos <input type="file" name="file" accept="image/*" multiple data-image required /></label>
           <button class="ghost small">Upload</button>
         </form>
       </div>

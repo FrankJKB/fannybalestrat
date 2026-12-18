@@ -3,6 +3,7 @@ import Base from "../../../../layouts/Base.astro";
 import Crumbs from "../../../../components/Crumbs.astro";
 import SciFiArt from "../../../../components/SciFiArt.astro";
 import Lightbox from "../../../../components/Lightbox.astro";
+import Pagination from "../../../../components/Pagination.astro";
 import { href, useTranslations } from "../../../../i18n/ui";
 import { langParam } from "../../../../lib";
 import { listVisionsPage, loc, mediaUrl } from "../../../../server/db";
@@ -16,7 +17,6 @@ const t = useTranslations(lang);
 const PER_PAGE = 12;
 const INSTAGRAM = "https://www.instagram.com/scifi.visions.ai/";
 const baseUrl = href(lang, "off-the-clock/visions");
-const pageUrl = (n: number) => (n === 1 ? baseUrl : `${baseUrl}${n}/`);
 
 // /visions/ is page 1, /visions/2/ is page 2, and so on
 const param = Astro.params.page;
@@ -59,19 +59,7 @@ const offset = (page - 1) * PER_PAGE;
         })}
       </div>
     )}
-    {pages > 1 && (
-      <nav class="pagination" aria-label={t("pages.label")}>
-        {page > 1 ? <a class="step" href={pageUrl(page - 1)} rel="prev">{t("pages.prev")}</a> : <span class="step" aria-hidden="true"></span>}
-        <ol>
-          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-            <li>{n === page
-              ? <span aria-current="page">{n}</span>
-              : <a href={pageUrl(n)} aria-label={`${t("pages.page")} ${n}`}>{n}</a>}</li>
-          ))}
-        </ol>
-        {page < pages ? <a class="step next" href={pageUrl(page + 1)} rel="next">{t("pages.next")}</a> : <span class="step" aria-hidden="true"></span>}
-      </nav>
-    )}
+    <Pagination lang={lang} page={page} pages={pages} base={baseUrl} />
   </div>
   <Lightbox lang={lang} />
 </Base>

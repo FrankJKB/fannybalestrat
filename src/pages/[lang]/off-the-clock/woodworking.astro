@@ -1,22 +1,26 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Crumbs from "../../../components/Crumbs.astro";
-import Photo from "../../../components/Photo.astro";
+import Lightbox from "../../../components/Lightbox.astro";
 import { href, useTranslations } from "../../../i18n/ui";
 import { langParam } from "../../../lib";
-import { listPieces, loc, mediaUrl } from "../../../server/db";
+import { listPieces, loc, mediaUrl, type PiecePhoto } from "../../../server/db";
 
 export const prerender = false;
 const lang = langParam(Astro.params.lang);
 if (!lang) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-const pieces = (await listPieces()).map((p) => ({
-  ...p,
-  photos: [
-    { src: mediaUrl(p.thumb1 ?? p.photo1), tone: p.tone1, has: !!(p.photo1 || p.tone1) },
-    { src: mediaUrl(p.thumb2 ?? p.photo2), tone: p.tone2, has: !!(p.photo2 || p.tone2) },
-  ].filter((x) => x.has),
-}));
+const pieces = await listPieces();
+
+/**
+ * Width/height ratio to show a photo at: its real shape, but very tall phone shots are shown at 2:3
+ * so one piece doesn't dominate a column. Photos saved without dimensions size themselves (0).
+ * Placeholders (sample content) alternate portrait and landscape.
+ */
+const ratioOf = (ph: PiecePhoto, i: number) => {
+  if (ph.width && ph.height) return Math.max(ph.width / ph.height, 2 / 3);
+  return ph.key ? 0 : i % 3 === 0 ? 4 / 5 : 4 / 3;
+};
 ---
 <Base lang={lang} title={t("room.wood")} description={t("room.wood.text")} active="off">
   <div class="wrap">
@@ -26,22 +30,41 @@ const pieces = (await listPieces()).map((p) => ({
       <p class="dek">{t("room.wood.text")}</p>
     </header>
     {pieces.length === 0 ? <p class="empty">{t("empty")}</p> : (
-      <div class="pieces">
-        {pieces.map((p) => (
-          <article class="piece">
-            <div class:list={["piece-imgs", { two: p.photos.length === 2 }]}>
-              {(p.photos.length ? p.photos : [{ src: undefined, tone: "ph-wood" }]).map((ph) => (
-                <Photo src={ph.src} tone={ph.tone ?? "ph-wood"} alt={loc(p, "title", lang)} />
-              ))}
-            </div>
-            <div>
-              {loc(p, "when", lang) && <span class="kicker">{loc(p, "when", lang)}</span>}
-              <h2>{loc(p, "title", lang)}</h2>
-              <p>{loc(p, "note", lang)}</p>
-            </div>
-          </article>
-        ))}
+      <div class="wood-wall">
+        {pieces.map((p, n) => {
+          const title = loc(p, "title", lang);
+          const when = loc(p, "when", lang);
+          const note = loc(p, "note", lang);
+          const extra = p.photos.length - 1;
+          return (
+            <article class="wood-piece" data-gallery>
+              {p.photos.length === 0 && <div class="ph ph-wood" style="aspect-ratio:4/3" role="img" aria-label={title}></div>}
+              {p.photos.map((ph, i) => {
+                const ratio = ratioOf(ph, n);
+                const real = ph.width && ph.height ? ph.width / ph.height : ratio;
+                const style = ratio ? `aspect-ratio:${ratio}` : undefined;
+                return (
+                  <figure class="photo" hidden={i > 0}>
+                    <button type="button" aria-label={`${t("lightbox.open")}: ${title}${extra > 0 ? ` (${p.photos.length} ${t("wood.photos")})` : ""}`}>
+                      {ph.key
+                        ? <div class="ph" style={style} data-ratio={real || undefined}><img src={mediaUrl(ph.thumb_key ?? ph.key)} data-full={mediaUrl(ph.key)} alt={title} loading={n < 6 && i === 0 ? "eager" : "lazy"} decoding="async" /></div>
+                        : <div class:list={["ph", ph.tone ?? "ph-wood"]} style={style} data-ratio={ratio || undefined} role="img" aria-label={title}></div>}
+                      {i === 0 && extra > 0 && <span class="more" aria-hidden="true">+{extra}</span>}
+                    </button>
+                    <figcaption hidden><b>{title}</b></figcaption>
+                  </figure>
+                );
+              })}
+              <div class="wood-text">
+                <h2>{title}</h2>
+                {when && <span class="kicker">{when}</span>}
+                {note && <p>{note}</p>}
+              </div>
+            </article>
+          );
+        })}
       </div>
     )}
   </div>
+  <Lightbox lang={lang} />
 </Base>
