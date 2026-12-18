@@ -43,7 +43,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
             <ul class="tags" aria-label={t("work.stack")}>{data.stack.map((s) => <li class="tag">{s}</li>)}</ul>
             {(data.site || data.source) && (
               <div class="links">
-                {data.site && <a class="btn" href={data.site} rel="noopener">{t("work.visit")} <Fragment set:html={arrow} /></a>}
+                {data.site && <a class="btn" href={data.site} target="_blank" rel="noopener noreferrer">{t("work.visit")} <Fragment set:html={arrow} /></a>}
                 {data.source && <a class="btn ghost" href={data.source} rel="noopener">{t("work.source")}</a>}
               </div>
             )}

@@ -57,9 +57,6 @@ const skills = [
           <ul>
             {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
           </ul>
-          {settings.credly
-            ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
-            : <span class="c-link">{t("certs.credlySoon")}</span>}
         </div>
       </div>
     </div>

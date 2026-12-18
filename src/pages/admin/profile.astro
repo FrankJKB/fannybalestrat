@@ -10,7 +10,6 @@ const setSetting = async (key: string, value: string) =>
 
 const res = await handleActions(Astro, {
   links: async (f) => {
-    await setSetting("credly", url(f, "credly"));
     await setSetting("book", url(f, "book"));
     return "Links saved";
   },
@@ -40,9 +39,8 @@ const [s, certs] = await Promise.all([getSettings(), listCerts()]);
     <h2 style="margin-top:0">Links</h2>
     <form method="post" class="fields">
       <input type="hidden" name="_action" value="links" />
-      <label>Credly profile <input type="url" name="credly" value={s.credly} placeholder="https://www.credly.com/users/…" /></label>
       <label>“Carried by tears” on Amazon <input type="url" name="book" value={s.book} placeholder="https://www.amazon.ca/…" /></label>
-      <p class="hint" style="margin:0">Leave a link empty to show “coming soon”.</p>
+      <p class="hint" style="margin:0">Leave it empty to show “Link coming soon”.</p>
       <div><button>Save links</button></div>
     </form>
   </section>

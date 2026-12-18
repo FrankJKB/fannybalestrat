@@ -33,8 +33,6 @@ const en = {
   "cv.download": "Download my CV",
   "cv.soon": "CV coming soon",
   "certs.title": "Certifications",
-  "certs.credly": "See all my badges on Credly",
-  "certs.credlySoon": "Credly badges: link coming soon",
 
   "home.work": "Selected work",
   "home.allWork": "All projects →",

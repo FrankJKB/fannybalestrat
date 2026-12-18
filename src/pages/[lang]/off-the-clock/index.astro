@@ -13,15 +13,20 @@ const settings = await getSettings();
 const { book } = settings;
 /** Cover photo chosen in the admin (Room covers), or "" to keep the drawn placeholder */
 const cover = (room: CoverRoom) => mediaUrl(settings[`cover_${room}_thumb`] || settings[`cover_${room}`]);
+/** Small and full-size versions, so sharp (retina) screens get the full photo instead of a blurry thumbnail */
+const coverSet = (room: CoverRoom) => {
+  const small = mediaUrl(settings[`cover_${room}_thumb`]), full = mediaUrl(settings[`cover_${room}`]);
+  return small && full ? `${small} 900w, ${full} 2400w` : undefined;
+};
 const t = useTranslations(lang);
 const base = "off-the-clock";
 
-// The four rooms (2 × 2), then Thoughts & Questions and the book as rows below
+// The four rooms (one row of tall cards; 2 × 2 on phones), then Thoughts & Questions and the book as rows below
 const rooms = [
-  { url: href(lang, `${base}/visions`), cover: cover("visions"), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
-  { url: href(lang, `${base}/drawings`), cover: cover("drawings"), title: t("room.drawings"), text: t("room.drawings.text"), art: "drawings" },
-  { url: href(lang, `${base}/ram`), cover: cover("ram"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
-  { url: href(lang, `${base}/woodworking`), cover: cover("wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
+  { url: href(lang, `${base}/visions`), cover: cover("visions"), srcset: coverSet("visions"), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
+  { url: href(lang, `${base}/drawings`), cover: cover("drawings"), srcset: coverSet("drawings"), title: t("room.drawings"), text: t("room.drawings.text"), art: "drawings" },
+  { url: href(lang, `${base}/ram`), cover: cover("ram"), srcset: coverSet("ram"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
+  { url: href(lang, `${base}/woodworking`), cover: cover("wood"), srcset: coverSet("wood"), title: t("room.wood.title"), text: t("room.wood.text"), art: "wood" },
 ];
 const BookTag = book ? "a" : "div";
 ---
@@ -35,7 +40,7 @@ const BookTag = book ? "a" : "div";
     <div class="hub">
       {rooms.map((r) => (
         <a class="tile" href={r.url}>
-          {r.cover && <div class="ph"><img src={r.cover} alt="" loading="lazy" decoding="async" /></div>}
+          {r.cover && <div class="ph"><img src={r.cover} srcset={r.srcset} sizes="(min-width: 56rem) 25vw, 50vw" alt="" loading="lazy" decoding="async" /></div>}
           {!r.cover && r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
           {!r.cover && r.art === "drawings" && <div class="ph ph-drawings" aria-hidden="true"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M18 60c10-18 22-30 36-30s20 12 30 12 14-8 18-14" /><path d="M22 66c14-6 30-8 46-6" opacity=".6" /><circle cx="86" cy="24" r="7" opacity=".7" /></svg></div>}
           {!r.cover && r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
@@ -56,7 +61,6 @@ const BookTag = book ? "a" : "div";
     <BookTag class="book-room" href={book || undefined} rel={book ? "noopener" : undefined}>
       {cover("book") ? <img class="book-cover" src={cover("book")} alt="" loading="lazy" decoding="async" /> : <span class="spine" aria-hidden="true"></span>}
       <span>
-        <span class="kicker">{t("room.book")}</span>
         <h2><i>Carried by tears</i></h2>
         <p>{t("room.book.text")}</p>
       </span>

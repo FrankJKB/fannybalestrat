@@ -27,7 +27,7 @@ const drawings = await listDrawings();
       <p class="dek dek-wide">{t("room.drawings.text")}</p>
     </header>
     {drawings.length === 0 ? <p class="empty">{t("empty")}</p> : (
-      <div class="wood-wall" data-gallery>
+      <div class="wood-wall drawings-wall" data-gallery>
         {drawings.map((v, i) => {
           const desc = loc(v, "desc", lang);
           const label = desc || `${t("room.drawings")} ${i + 1}`;
