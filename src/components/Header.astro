@@ -20,11 +20,11 @@ const current = (key: string) => (key === active ? "page" : undefined);
       <nav class="nav" aria-label="Main">
         <ul>
           {items.map((i) => <li><a href={i.url} data-nav={i.key} aria-current={current(i.key)}>{i.label}</a></li>)}
+          <li><a class="off-link" href={offUrl} aria-current={current("off")}>{t("nav.off")}</a></li>
         </ul>
       </nav>
     </div>
     <div class="h-right">
-      <a class="off-link" href={offUrl} aria-current={current("off")}>{t("nav.off")}</a>
       <div class="tools">
         <div class="lang" role="group" aria-label={t("nav.lang")}>
           {langs.map((l, i) => (
