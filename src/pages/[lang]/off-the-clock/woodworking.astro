@@ -13,13 +13,14 @@ const t = useTranslations(lang);
 const pieces = await listPieces();
 
 /**
- * Width/height ratio to show a photo at: its real shape, but very tall phone shots are shown at 2:3
- * so one piece doesn't dominate a column. Photos saved without dimensions size themselves (0).
- * Placeholders (sample content) alternate portrait and landscape.
+ * Width/height ratio to show a photo at: every landscape photo at 4:3 and every portrait one at
+ * 3:4, so the wall looks even (the photo is cropped to fit; the lightbox still shows it whole).
+ * Photos saved without dimensions count as landscape. Placeholders alternate portrait and landscape.
  */
+const LANDSCAPE = 4 / 3, PORTRAIT = 3 / 4;
 const ratioOf = (ph: PiecePhoto, i: number) => {
-  if (ph.width && ph.height) return Math.max(ph.width / ph.height, 2 / 3);
-  return ph.key ? 0 : i % 3 === 0 ? 4 / 5 : 4 / 3;
+  if (ph.width && ph.height) return ph.width > ph.height ? LANDSCAPE : PORTRAIT;
+  return ph.key ? LANDSCAPE : i % 3 === 0 ? PORTRAIT : LANDSCAPE;
 };
 ---
 <Base lang={lang} title={t("room.wood")} description={t("room.wood.text")} active="off">

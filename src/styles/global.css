@@ -264,11 +264,13 @@
   .ph-writing span { font: italic 300 clamp(3rem, 8vw, 5rem)/1 var(--font-serif); color: var(--faint); }
 
   /* ---------- Off the clock hub ---------- */
-  .hub { display: grid; gap: var(--s-12) var(--s-8); }
-  @media (min-width: 40rem) { .hub { grid-template-columns: 1fr 1fr; } }
+  .hub { display: grid; gap: var(--s-8) var(--s-4); }
+  /* Four tall cards: 2 × 2 on phones and tablets, all four in one row from laptop width */
+  .hub { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 56rem) { .hub { grid-template-columns: repeat(4, 1fr); gap: var(--s-6); } }
   .tile { text-decoration: none; display: block; }
   .tile:hover { color: inherit; }
-  .tile .ph { aspect-ratio: 2 / 1; margin-bottom: var(--s-4); border-radius: var(--radius-photo); }
+  .tile .ph { aspect-ratio: 3 / 4; margin-bottom: var(--s-4); border-radius: var(--radius-photo); }
   .tile h2 { font-size: 1.5rem; margin: var(--s-2) 0; }
   .tile:hover h2 { color: var(--accent); }
   .tile p { color: var(--muted); margin: 0; font-size: .875rem; }
@@ -358,6 +360,10 @@
   .wood-text p { color: var(--muted); font-size: .9375rem; margin: var(--s-2) 0 0; }
   /* Drawings: same mosaic as Woodworking, each drawing whole */
   .wood-piece.drawing { margin: 0 0 var(--s-12); }
+  /* Drawings are a little smaller than woodworking photos: 3 columns on tablets, 4 on laptops */
+  .drawings-wall { column-gap: var(--s-6); }
+  @media (min-width: 48rem) { .drawings-wall { columns: 3; } }
+  @media (min-width: 64rem) { .drawings-wall { columns: 4; } }
   .drawing button, .drawing .ph { border-radius: var(--radius-photo); }
   .drawing .ph { background: var(--bg-soft); }
   .drawing .ph img { object-fit: contain; }
