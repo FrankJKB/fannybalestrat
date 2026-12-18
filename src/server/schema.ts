@@ -38,6 +38,20 @@ export const schema = [
      when_en TEXT NOT NULL DEFAULT '', when_fr TEXT NOT NULL DEFAULT '',
      note_en TEXT NOT NULL DEFAULT '', note_fr TEXT NOT NULL DEFAULT '',
      photo1 TEXT, thumb1 TEXT, tone1 TEXT, photo2 TEXT, thumb2 TEXT, tone2 TEXT,
+     main_photo_id INTEGER,
+     position INTEGER NOT NULL DEFAULT 0)`,
+  // Photos of a woodworking piece: the main one plus any in-progress shots.
+  // (photo1/photo2 above are from before this table; their photos are moved here on start-up.)
+  `CREATE TABLE IF NOT EXISTS piece_photos (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     piece_id INTEGER NOT NULL REFERENCES pieces(id) ON DELETE CASCADE,
+     key TEXT, thumb_key TEXT, width INTEGER, height INTEGER, tone TEXT,
+     position INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS piece_photos_piece ON piece_photos(piece_id, position)`,
+  `CREATE TABLE IF NOT EXISTS drawings (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     key TEXT NOT NULL, thumb_key TEXT, width INTEGER, height INTEGER,
+     desc_en TEXT NOT NULL DEFAULT '', desc_fr TEXT NOT NULL DEFAULT '',
      position INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS posts (
      id INTEGER PRIMARY KEY AUTOINCREMENT,

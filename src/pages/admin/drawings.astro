@@ -1,0 +1,72 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { db, deleteFiles, listDrawings, mediaUrl, move, nextPosition } from "../../server/db";
+import { handleActions, num, storeImages, str } from "../../server/admin";
+
+export const prerender = false;
+
+const res = await handleActions(Astro, {
+  add: async (f) => {
+    const imgs = await storeImages(f, "drawings");
+    if (!imgs.length) throw new Error("Choose at least one image.");
+    const d = await db();
+    let pos = await nextPosition("drawings");
+    const one = imgs.length === 1;
+    for (const img of imgs) {
+      await d.prepare("INSERT INTO drawings (key, thumb_key, width, height, desc_en, desc_fr, position) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(img.key, img.thumb, img.width, img.height, one ? str(f, "desc_en", 2000) : "", one ? str(f, "desc_fr", 2000) : "", pos++).run();
+    }
+    return one ? "Drawing added" : `${imgs.length} drawings added`;
+  },
+  save: async (f) => {
+    await (await db()).prepare("UPDATE drawings SET desc_en = ?, desc_fr = ? WHERE id = ?")
+      .bind(str(f, "desc_en", 2000), str(f, "desc_fr", 2000), num(f, "id")).run();
+  },
+  delete: async (f) => {
+    const d = await db();
+    const v = await d.prepare("SELECT key, thumb_key FROM drawings WHERE id = ?").bind(num(f, "id")).first<{ key: string; thumb_key: string }>();
+    await d.prepare("DELETE FROM drawings WHERE id = ?").bind(num(f, "id")).run();
+    await deleteFiles(v?.key, v?.thumb_key);
+    return "Drawing deleted";
+  },
+  up: async (f) => { await move("drawings", num(f, "id")!, -1); return "Moved"; },
+  down: async (f) => { await move("drawings", num(f, "id")!, 1); return "Moved"; },
+});
+if (res) return res;
+const drawings = await listDrawings();
+---
+<Admin title="Drawings" section="drawings/">
+  <section class="card-box">
+    <h2 style="margin-top:0">Add drawings</h2>
+    <form method="post" enctype="multipart/form-data" data-upload class="fields">
+      <input type="hidden" name="_action" value="add" />
+      <label>Images <input type="file" name="file" accept="image/*" multiple data-image required /></label>
+      <div class="fields two">
+        <label>Description (English, optional) <textarea name="desc_en"></textarea></label>
+        <label>Description (français, facultatif) <textarea name="desc_fr"></textarea></label>
+      </div>
+      <p class="hint" style="margin:0">Descriptions here apply when you add one drawing. With several, add them below. Drawings are shown whole, never cropped, 4 per page.</p>
+      <div><button>Upload</button></div>
+    </form>
+  </section>
+
+  <h2>On the page ({drawings.length})</h2>
+  <div class="items">
+    {drawings.map((v, i) => (
+      <form method="post" class="item">
+        <input type="hidden" name="id" value={v.id} />
+        <img class="th" src={mediaUrl(v.thumb_key ?? v.key)} alt="" style="object-fit:contain;background:var(--bg-soft)" />
+        <div class="fields two">
+          <label>Description (English) <textarea name="desc_en">{v.desc_en}</textarea></label>
+          <label>Description (français) <textarea name="desc_fr">{v.desc_fr}</textarea></label>
+          <div class="row-actions" style="grid-column:1/-1;margin:0">
+            <button name="_action" value="save" class="small">Save</button>
+            {i > 0 && <button name="_action" value="up" class="ghost small" aria-label="Move up">↑</button>}
+            {i < drawings.length - 1 && <button name="_action" value="down" class="ghost small" aria-label="Move down">↓</button>}
+            <button name="_action" value="delete" class="danger small" data-confirm="Delete this drawing?">Delete</button>
+          </div>
+        </div>
+      </form>
+    ))}
+  </div>
+</Admin>

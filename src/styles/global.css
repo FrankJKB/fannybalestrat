@@ -250,13 +250,16 @@
 
   /* ---------- Off the clock hub ---------- */
   .hub { display: grid; gap: var(--s-12) var(--s-8); }
-  @media (min-width: 48rem) { .hub { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 40rem) { .hub { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) { .hub { grid-template-columns: repeat(3, 1fr); } }
   .tile { text-decoration: none; display: block; }
   .tile:hover { color: inherit; }
-  .tile .ph { aspect-ratio: 3 / 2; margin-bottom: var(--s-4); }
-  .tile h2 { font-size: 1.75rem; margin: var(--s-2) 0; }
+  .tile .ph { aspect-ratio: 3 / 2; margin-bottom: var(--s-4); border-radius: var(--radius-photo); }
+  .tile h2 { font-size: 1.5rem; margin: var(--s-2) 0; }
   .tile:hover h2 { color: var(--accent); }
-  .tile p { color: var(--muted); margin: 0; }
+  .tile p { color: var(--muted); margin: 0; font-size: .875rem; }
+  .ph-drawings { background: #f4efe6; color: #3a3530; display: grid; place-items: center; }
+  .ph-drawings svg { width: 55%; height: auto; }
   .book-room { margin-top: var(--s-16); display: grid; gap: var(--s-4); align-items: center; padding: var(--s-6) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-decoration: none; }
   @media (min-width: 48rem) { .book-room { grid-template-columns: 5rem 1fr auto; gap: var(--s-6); } }
   a.book-room:hover { color: inherit; }
@@ -325,18 +328,26 @@
   .pagination ol a { color: var(--muted); }
 
   /* ---------- Woodworking ---------- */
-  .pieces { display: grid; gap: var(--s-16); }
-  .piece { display: grid; gap: var(--s-6); }
-  @media (min-width: 56rem) {
-    .piece { grid-template-columns: 7fr 5fr; gap: var(--s-12); align-items: end; }
-    .piece:nth-child(even) .piece-imgs { order: 2; }
-  }
-  .piece-imgs { display: grid; gap: var(--s-3); }
-  .piece-imgs.two { grid-template-columns: 3fr 2fr; }
-  .piece-imgs .ph { aspect-ratio: 4 / 3; }
-  .piece-imgs.two .ph { aspect-ratio: auto; height: 100%; min-height: 14rem; }
-  .piece h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: var(--s-2) 0 var(--s-3); }
-  .piece p { color: var(--muted); }
+  /* Woodworking: a mosaic of pieces, each at its main photo's real shape */
+  .wood-wall { columns: 1; column-gap: var(--s-8); }
+  @media (min-width: 36rem) { .wood-wall { columns: 2; } }
+  @media (min-width: 64rem) { .wood-wall { columns: 3; } }
+  .wood-piece { break-inside: avoid; margin: 0 0 var(--s-12); }
+  .wood-piece .photo { margin: 0; }
+  .wood-piece .photo[hidden] { display: none; }
+  .wood-piece .photo button, .wood-piece .ph { border-radius: var(--radius-photo); position: relative; }
+  .wood-piece .more { position: absolute; right: var(--s-3); bottom: var(--s-3); padding: .2rem .55rem; border-radius: 999px; background: rgb(20 18 16 / .72); color: #f3efe8; font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .04em; }
+  .wood-text { margin-top: var(--s-3); }
+  .wood-text h2 { font-size: 1.375rem; margin: 0 0 var(--s-1); }
+  .wood-text p { color: var(--muted); font-size: .9375rem; margin: var(--s-2) 0 0; }
+  /* Drawings: shown whole, two per row */
+  .drawings { display: grid; gap: var(--s-12) var(--s-8); align-items: start; }
+  @media (min-width: 40rem) { .drawings { grid-template-columns: 1fr 1fr; } }
+  .drawings .photo { margin: 0; }
+  .drawings .photo button { border-radius: var(--radius-photo); }
+  .drawings .ph { margin-inline: auto; border-radius: var(--radius-photo); background: var(--bg-soft); }
+  .drawings .ph img { object-fit: contain; }
+  .drawings figcaption { font: italic 400 1rem/1.5 var(--font-serif); color: var(--muted); margin-top: var(--s-3); text-align: center; }
 
   /* ---------- Writing ---------- */
   .posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
