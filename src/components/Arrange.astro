@@ -1,0 +1,131 @@
+---
+/**
+ * Admin: a strip of thumbnails to drag into any order, then save in one go.
+ * Mouse: drag. Phone: press and hold a thumbnail for a moment, then drag.
+ * The page's `reorder` action (or the one named in `action`) receives `order` = "id,id,id".
+ * The ↑ / ↓ buttons in the list below still work for single steps and from the keyboard.
+ */
+interface Item { id: number; src?: string | null; label?: string }
+interface Props { items: Item[]; action?: string; hidden?: Record<string, string | number>; title?: string }
+const { items, action = "reorder", hidden = {}, title = "Arrange" } = Astro.props;
+const initial = items.map((i) => i.id).join(",");
+---
+{items.length > 1 && (
+  <form method="post" class="arrange" data-arrange>
+    <input type="hidden" name="_action" value={action} />
+    {Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+    <input type="hidden" name="order" value={initial} data-initial={initial} />
+    <div class="arrange-head">
+      <strong>{title}</strong>
+      <span class="hint">Drag the pictures into the order you want (on a phone, press and hold first), then save.</span>
+    </div>
+    <ol class="arrange-grid">
+      {items.map((it, n) => (
+        <li class="arrange-item" data-id={it.id} title={it.label}>
+          {it.src ? <img src={it.src} alt="" draggable="false" loading="lazy" /> : <span class="arrange-ph">{it.label ?? it.id}</span>}
+          <span class="arrange-n">{n + 1}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="row-actions" style="margin:var(--s-3) 0 0">
+      <button class="small" data-save disabled>Save order</button>
+      <button type="button" class="ghost small" data-reset disabled>Undo</button>
+    </div>
+  </form>
+)}
+
+<style is:global>
+  .arrange { border: 1px dashed var(--rule); border-radius: 6px; padding: var(--s-4); margin: 0 0 var(--s-6); }
+  .arrange-head { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); align-items: baseline; margin-bottom: var(--s-3); }
+  .arrange-head .hint { margin: 0; }
+  .arrange-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: var(--s-2); }
+  .arrange-item {
+    position: relative; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--bg-soft);
+    cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  }
+  .arrange-item img, .arrange-ph { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: .75rem; color: var(--muted); padding: 2px; text-align: center; overflow: hidden; }
+  .arrange-n { position: absolute; left: 3px; top: 3px; min-width: 1.25rem; padding: 0 .25rem; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font: 600 .6875rem/1.25rem var(--font-sans); text-align: center; }
+  .arrange-item.dragging { opacity: .45; outline: 2px solid var(--accent); outline-offset: 1px; cursor: grabbing; }
+  .arrange-item.lifting { transform: scale(.94); transition: transform .15s; }
+  .arrange.changed { border-style: solid; border-color: var(--accent); }
+</style>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-arrange]")) {
+    const grid = form.querySelector<HTMLOListElement>(".arrange-grid")!;
+    const order = form.querySelector<HTMLInputElement>('input[name="order"]')!;
+    const save = form.querySelector<HTMLButtonElement>("[data-save]")!;
+    const reset = form.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const items = () => [...grid.querySelectorAll<HTMLLIElement>(".arrange-item")];
+
+    const sync = () => {
+      const ids = items().map((li) => li.dataset.id).join(",");
+      order.value = ids;
+      items().forEach((li, n) => (li.querySelector(".arrange-n")!.textContent = String(n + 1)));
+      const changed = ids !== order.dataset.initial;
+      save.disabled = reset.disabled = !changed;
+      form.classList.toggle("changed", changed);
+    };
+    reset.addEventListener("click", () => {
+      const byId = new Map(items().map((li) => [li.dataset.id, li]));
+      for (const id of order.dataset.initial!.split(",")) grid.append(byId.get(id)!);
+      sync();
+    });
+
+    let dragged: HTMLLIElement | null = null;
+    let start: { x: number; y: number } | null = null;
+    let timer = 0;
+    const begin = (li: HTMLLIElement) => {
+      dragged = li;
+      li.classList.remove("lifting");
+      li.classList.add("dragging");
+      navigator.vibrate?.(15);
+    };
+    const end = () => {
+      clearTimeout(timer);
+      items().forEach((li) => li.classList.remove("lifting"));
+      if (dragged) { dragged.classList.remove("dragging"); sync(); }
+      dragged = null; start = null;
+    };
+
+    grid.addEventListener("pointerdown", (e) => {
+      const li = (e.target as Element).closest<HTMLLIElement>(".arrange-item");
+      if (!li || e.button > 0) return;
+      start = { x: e.clientX, y: e.clientY };
+      if (e.pointerType !== "mouse") {
+        // Touch: a short press picks the picture up; moving earlier scrolls the page instead
+        li.classList.add("lifting");
+        timer = window.setTimeout(() => begin(li), 280);
+      }
+    });
+    addEventListener("pointermove", (e) => {
+      if (!start) return;
+      if (!dragged) {
+        const far = Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6;
+        if (!far) return;
+        if (e.pointerType === "mouse") {
+          const li = document.elementFromPoint(start.x, start.y)?.closest<HTMLLIElement>(".arrange-item");
+          if (li && grid.contains(li)) begin(li); else return end();
+        } else return end(); // moved before the press was long enough: it's a scroll
+      }
+      e.preventDefault();
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLLIElement>(".arrange-item");
+      if (over && over !== dragged && grid.contains(over)) {
+        const list = items();
+        grid.insertBefore(dragged!, list.indexOf(dragged!) < list.indexOf(over) ? over.nextSibling : over);
+      }
+      // Scroll the page when dragging near the top or bottom edge
+      if (e.clientY < 70) scrollBy(0, -14);
+      else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
+    }, { passive: false });
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+    // While a picture is held on a touch screen, the finger moves it instead of scrolling
+    addEventListener("touchmove", (e) => { if (dragged) e.preventDefault(); }, { passive: false });
+    grid.addEventListener("contextmenu", (e) => { if (start) e.preventDefault(); });
+
+    // Leaving with an unsaved order asks first
+    addEventListener("beforeunload", (e) => { if (!save.disabled && !form.dataset.sending) e.preventDefault(); });
+    form.addEventListener("submit", () => (form.dataset.sending = "1"));
+  }
+</script>

@@ -1,6 +1,6 @@
 ---
 import Admin from "../../layouts/Admin.astro";
-import { db, deleteFiles, getSettings, listCerts, mediaUrl, move, nextPosition, storeFile } from "../../server/db";
+import { db, getSettings, listCerts, move, nextPosition } from "../../server/db";
 import { handleActions, num, str, url } from "../../server/admin";
 
 export const prerender = false;
@@ -13,19 +13,6 @@ const res = await handleActions(Astro, {
     await setSetting("credly", url(f, "credly"));
     await setSetting("book", url(f, "book"));
     return "Links saved";
-  },
-  cv: async (f) => {
-    const old = (await getSettings()).cv;
-    const key = await storeFile(f.get("cv"), "cv", "pdf");
-    if (!key) throw new Error("Choose a PDF first.");
-    await setSetting("cv", key);
-    await deleteFiles(old);
-    return "CV updated";
-  },
-  removeCv: async () => {
-    await deleteFiles((await getSettings()).cv);
-    await setSetting("cv", "");
-    return "CV removed";
   },
   addCert: async (f) => {
     const name = str(f, "name", 200);
@@ -49,22 +36,6 @@ if (res) return res;
 const [s, certs] = await Promise.all([getSettings(), listCerts()]);
 ---
 <Admin title="Profile" section="profile/">
-  <section class="card-box">
-    <h2 style="margin-top:0">CV</h2>
-    <p>{s.cv ? <a href={mediaUrl(s.cv)} target="_blank" rel="noopener">Current CV (PDF) ↗</a> : <span class="muted">No CV yet: the button on the site says “coming soon”.</span>}</p>
-    <form method="post" enctype="multipart/form-data">
-      <input type="hidden" name="_action" value="cv" />
-      <label>PDF file <input type="file" name="cv" accept="application/pdf" required /></label>
-      <div class="row-actions"><button>Upload CV</button></div>
-    </form>
-    {s.cv && (
-      <form method="post" class="row-actions">
-        <input type="hidden" name="_action" value="removeCv" />
-        <button class="danger small" data-confirm="Remove the CV?">Remove</button>
-      </form>
-    )}
-  </section>
-
   <section class="card-box">
     <h2 style="margin-top:0">Links</h2>
     <form method="post" class="fields">

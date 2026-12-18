@@ -225,7 +225,24 @@ export async function nextPosition(table: string, where = "", ...args: unknown[]
 }
 
 /** Swap an item with its neighbour (dir -1 = up, 1 = down) inside an ordered list */
-export async function move(table: "photos" | "visions" | "drawings" | "pieces" | "piece_photos" | "certifications", id: number, dir: -1 | 1, scope?: { col: string; value: unknown }) {
+type Ordered = "photos" | "visions" | "drawings" | "pieces" | "piece_photos" | "certifications";
+
+/**
+ * Put rows in the order given (the admin's drag-and-drop). `ids` must be exactly the rows in
+ * scope, so an order sent from a page that's out of date is refused instead of half-applied.
+ */
+export async function reorder(table: Ordered, ids: number[], scope?: { col: string; value: unknown }) {
+  const d = await db();
+  const where = scope ? `WHERE ${scope.col} = ?` : "";
+  const stmt = d.prepare(`SELECT id FROM ${table} ${where}`);
+  const have = new Set((await (scope ? stmt.bind(scope.value) : stmt).all<{ id: number }>()).results.map((r) => r.id));
+  if (ids.length !== have.size || new Set(ids).size !== ids.length || !ids.every((id) => have.has(id))) {
+    throw new Error("The list changed in the meantime: reload the page and arrange again.");
+  }
+  await d.batch(ids.map((id, n) => d.prepare(`UPDATE ${table} SET position = ? WHERE id = ?`).bind(n, id)));
+}
+
+export async function move(table: Ordered, id: number, dir: -1 | 1, scope?: { col: string; value: unknown }) {
   const d = await db();
   const where = scope ? `WHERE ${scope.col} = ?` : "";
   const stmt = d.prepare(`SELECT id, position FROM ${table} ${where} ORDER BY position, id`);

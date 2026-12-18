@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { href, useTranslations } from "../../i18n/ui";
 import { getProjects, langParam } from "../../lib";
 import { getSettings, listCerts } from "../../server/db";
+import { site } from "../../site.config";
 
 // Rendered on each visit, so changes made in /admin show up right away
 export const prerender = false;
@@ -35,21 +36,31 @@ const skills = [
   <section class="wrap home-sec" id="about" aria-labelledby="about-title">
     <div class="sec-head"><h2 id="about-title">{t("about.title")}</h2></div>
     <div class="about">
-      {/* Wide screens: heading, skills and certifications on the left, the text on the right.
+      {/* Wide screens: skills and certifications on the left, heading and text on the right.
           Phones: heading, text, skills, certifications. */}
-      <h3 class="about-heading">{t("about.heading")}</h3>
-      <div class="prose about-bio">{t("about.bio").map((p) => <p>{p}</p>)}</div>
-      <div class="skills">
-        {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
+      <div class="about-main">
+        <h3 class="about-heading">{t("about.heading")}</h3>
+        <div class="prose">{t("about.bio").map((p) => <p>{p}</p>)}</div>
+        <div>
+          <a class="btn ghost" href={site.linkedin} rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05C21 9.05 21.5 11.5 21.5 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.16 1.46-2.16 2.96V21h-4z"/></svg>
+            {t("about.linkedin")}
+          </a>
+        </div>
       </div>
-      <div class="certs">
-        <h3 class="kicker">{t("certs.title")}</h3>
-        <ul>
-          {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
-        </ul>
-        {settings.credly
-          ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
-          : <span class="c-link">{t("certs.credlySoon")}</span>}
+      <div class="about-side">
+        <div class="skills">
+          {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
+        </div>
+        <div class="certs">
+          <h3 class="kicker">{t("certs.title")}</h3>
+          <ul>
+            {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
+          </ul>
+          {settings.credly
+            ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
+            : <span class="c-link">{t("certs.credlySoon")}</span>}
+        </div>
       </div>
     </div>
   </section>

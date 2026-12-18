@@ -3,6 +3,10 @@ import type { AstroGlobal } from "astro";
 import { storeFile } from "./db";
 
 export const str = (f: FormData, key: string, max = 20000) => String(f.get(key) ?? "").trim().slice(0, max);
+/** The new order from an Arrange strip: "12,7,9" → [12, 7, 9] */
+export const idList = (f: FormData) =>
+  String(f.get("order") ?? "").split(",").map((s) => Number.parseInt(s, 10)).filter(Number.isFinite);
+
 export const num = (f: FormData, key: string) => {
   const n = Number.parseInt(String(f.get(key) ?? ""), 10);
   return Number.isFinite(n) ? n : null;

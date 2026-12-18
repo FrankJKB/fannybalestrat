@@ -1,7 +1,8 @@
 ---
 import Admin from "../../layouts/Admin.astro";
-import { db, deleteFiles, listDrawings, mediaUrl, move, nextPosition } from "../../server/db";
-import { handleActions, num, storeImages, str } from "../../server/admin";
+import Arrange from "../../components/Arrange.astro";
+import { db, deleteFiles, listDrawings, mediaUrl, move, nextPosition, reorder } from "../../server/db";
+import { handleActions, idList, num, storeImages, str } from "../../server/admin";
 
 export const prerender = false;
 
@@ -31,6 +32,7 @@ const res = await handleActions(Astro, {
   },
   up: async (f) => { await move("drawings", num(f, "id")!, -1); return "Moved"; },
   down: async (f) => { await move("drawings", num(f, "id")!, 1); return "Moved"; },
+  reorder: async (f) => { await reorder("drawings", idList(f)); return "Order saved"; },
 });
 if (res) return res;
 const drawings = await listDrawings();
@@ -51,6 +53,7 @@ const drawings = await listDrawings();
   </section>
 
   <h2>On the page ({drawings.length})</h2>
+  <Arrange items={drawings.map((v) => ({ id: v.id, src: mediaUrl(v.thumb_key ?? v.key) }))} />
   <div class="items">
     {drawings.map((v, i) => (
       <form method="post" class="item">
