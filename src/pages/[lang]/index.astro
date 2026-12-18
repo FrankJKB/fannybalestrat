@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import { href, useTranslations } from "../../i18n/ui";
 import { getProjects, langParam } from "../../lib";
-import { getSettings, listCerts, mediaUrl } from "../../server/db";
+import { getSettings, listCerts } from "../../server/db";
 
 // Rendered on each visit, so changes made in /admin show up right away
 export const prerender = false;
@@ -16,10 +16,8 @@ const [settings, certs] = await Promise.all([getSettings(), listCerts()]);
 const skills = [
   { title: t("skills.core"), items: ["Angular", "TypeScript", "JavaScript", "RxJS", "HTML & CSS"] },
   { title: t("skills.also"), items: ["Java", "Spring Boot", "REST APIs", "MySQL", "Docker"] },
-  { title: t("skills.ways"), items: ["Agile", "Code review", "Accessibility", "Responsive design"] },
+  { title: t("skills.ways"), items: ["Agile", "AI-assisted development", "Code review", "Accessibility", "Responsive design"] },
 ];
-const portrait = mediaUrl(settings.portrait);
-const cv = mediaUrl(settings.cv);
 ---
 <Base lang={lang} active="home">
   <section class="wrap" aria-labelledby="hero-title">
@@ -37,36 +35,21 @@ const cv = mediaUrl(settings.cv);
   <section class="wrap home-sec" id="about" aria-labelledby="about-title">
     <div class="sec-head"><h2 id="about-title">{t("about.title")}</h2></div>
     <div class="about">
-      <figure class="portrait">
-        {portrait ? <img src={portrait} alt="Fanny Balestrat" /> : (
-          <>
-            <span class="mono" aria-hidden="true">FB</span>
-            <figcaption>{t("about.photo")}</figcaption>
-          </>
-        )}
-      </figure>
-      <div>
-        <h3 class="about-heading">{t("about.heading")}</h3>
-        <div class="prose">{t("about.bio").map((p) => <p>{p}</p>)}</div>
-        <div class="skills">
-          {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
-        </div>
-        {cv ? (
-          <a class="btn" href={cv} download="Fanny-Balestrat-CV.pdf">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-            {t("cv.download")}
-          </a>
-        ) : <span class="btn disabled">{t("cv.soon")}</span>}
-
-        <div class="certs">
-          <h3 class="kicker">{t("certs.title")}</h3>
-          <ul>
-            {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
-          </ul>
-          {settings.credly
-            ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
-            : <span class="c-link">{t("certs.credlySoon")}</span>}
-        </div>
+      {/* Wide screens: heading, skills and certifications on the left, the text on the right.
+          Phones: heading, text, skills, certifications. */}
+      <h3 class="about-heading">{t("about.heading")}</h3>
+      <div class="prose about-bio">{t("about.bio").map((p) => <p>{p}</p>)}</div>
+      <div class="skills">
+        {skills.map((s) => <div><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></div>)}
+      </div>
+      <div class="certs">
+        <h3 class="kicker">{t("certs.title")}</h3>
+        <ul>
+          {certs.map((c) => <li><span class="c-name">{c.name}</span><span class="c-meta">{[c.issuer, c.year].filter(Boolean).join(" · ")}</span></li>)}
+        </ul>
+        {settings.credly
+          ? <a class="c-link" href={settings.credly} rel="noopener">{t("certs.credly")} ↗</a>
+          : <span class="c-link">{t("certs.credlySoon")}</span>}
       </div>
     </div>
   </section>

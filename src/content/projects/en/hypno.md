@@ -2,7 +2,7 @@
 title: Hypno Bien Être
 order: 1
 year: "2025"
-dek: A website for a hypnotherapy practice, calm and trustworthy, on the practitioner's own domain.
+dek: A calm, trustworthy website for a hypnotherapy practice.
 summary: A calm, trustworthy website for a hypnotherapy practice.
 role: Design, development, launch
 type: Client website
@@ -14,4 +14,4 @@ site: https://hypnobienetre.ca
 featured: true
 ---
 
-I worked with the practitioner to turn his approach into a calm, trustworthy site, then designed, built and launched it on his own domain.
+I worked with the practitioner (my dad) to turn his approach into a calm, trustworthy site, then designed, built and launched it on his own domain.

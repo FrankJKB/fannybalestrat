@@ -12,6 +12,8 @@ const t = useTranslations(lang);
 const projects = await Promise.all(
   (await getProjects(lang)).map(async (p) => ({ ...p, slug: slugOf(p.id), Content: (await render(p)).Content })),
 );
+// The first project gets the large layout; the others sit side by side, smaller
+const [lead, ...rest] = projects;
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 ---
 <Base lang={lang} title={t("work.title")} description={t("work.dek")} active="work">
@@ -19,36 +21,26 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     <header class="page-head">
       <Crumbs items={[{ label: t("nav.home"), href: href(lang) }, { label: t("work.title") }]} />
       <h1>{t("work.title")}</h1>
-      <p class="dek">{t("work.dek")}</p>
+      <p class="dek dek-wide">{t("work.dek")}</p>
     </header>
-    <nav class="toc" aria-label={t("work.title")}>
-      {projects.map((p) => <a href={`#${p.slug}`}>{p.data.title}</a>)}
-    </nav>
 
-    {projects.map(({ data, slug, Content }, i) => (
-      <article class:list={["project", { short: data.short }]} id={slug} aria-labelledby={`${slug}-t`}>
-        <span class="num">No. {String(i + 1).padStart(2, "0")}</span>
-        <h2 id={`${slug}-t`}>
-          {data.title}
-          {data.status && <span class="status">{t(`status.${data.status}`)}</span>}
-        </h2>
-        <p class="dek">{data.dek}</p>
-        <dl class="meta">
-          <div><dt class="kicker">{t("work.role")}</dt><dd>{data.role}</dd></div>
-          <div><dt class="kicker">{t("work.year")}</dt><dd>{data.year}</dd></div>
-          <div><dt class="kicker">{t("work.type")}</dt><dd>{data.type}</dd></div>
-          <div><dt class="kicker">{t("work.stack")}</dt><dd><ul class="tags">{data.stack.map((s) => <li class="tag">{s}</li>)}</ul></dd></div>
-        </dl>
-        <div class="project-body">
-          <figure style="margin:0">
-            <div class="shot">
-              <div class="chrome" aria-hidden="true"><span></span><span></span><span></span></div>
-              <Image src={data.image} alt={data.imageAlt} width={1200} />
-            </div>
+    <div class="pj-list">
+      {[lead, ...rest].filter(Boolean).map(({ data, slug, Content }, i) => (
+        <article class:list={["pj", i === 0 ? "pj-lead" : "pj-small"]} id={slug} aria-labelledby={`${slug}-t`}>
+          <figure class="pj-media">
+            <Image src={data.image} alt={data.imageAlt} width={i === 0 ? 1600 : 1000} />
             <figcaption>{data.caption}</figcaption>
           </figure>
-          <div class="prose">
-            <Content />
+          <div class="pj-body">
+            <p class="kicker">{data.type} · {data.year}</p>
+            <h2 id={`${slug}-t`}>
+              {data.title}
+              {data.status && <span class="status">{t(`status.${data.status}`)}</span>}
+            </h2>
+            <p class="pj-dek">{data.dek}</p>
+            <div class="prose"><Content /></div>
+            <p class="pj-role"><span class="kicker">{t("work.role")}</span> {data.role}</p>
+            <ul class="tags" aria-label={t("work.stack")}>{data.stack.map((s) => <li class="tag">{s}</li>)}</ul>
             {(data.site || data.source) && (
               <div class="links">
                 {data.site && <a class="btn" href={data.site} rel="noopener">{t("work.visit")} <Fragment set:html={arrow} /></a>}
@@ -56,8 +48,8 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
               </div>
             )}
           </div>
-        </div>
-      </article>
-    ))}
+        </article>
+      ))}
+    </div>
   </div>
 </Base>

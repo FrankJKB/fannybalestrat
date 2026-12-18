@@ -14,20 +14,6 @@ const res = await handleActions(Astro, {
     await setSetting("book", url(f, "book"));
     return "Links saved";
   },
-  portrait: async (f) => {
-    const old = (await getSettings()).portrait;
-    const [file] = f.getAll("file");
-    const key = await storeFile(file, "profile");
-    if (!key) throw new Error("Choose a photo first.");
-    await setSetting("portrait", key); // (the small thumbnail the browser also sends is not needed here)
-    await deleteFiles(old);
-    return "Portrait updated";
-  },
-  removePortrait: async () => {
-    await deleteFiles((await getSettings()).portrait);
-    await setSetting("portrait", "");
-    return "Portrait removed";
-  },
   cv: async (f) => {
     const old = (await getSettings()).cv;
     const key = await storeFile(f.get("cv"), "cv", "pdf");
@@ -63,29 +49,6 @@ if (res) return res;
 const [s, certs] = await Promise.all([getSettings(), listCerts()]);
 ---
 <Admin title="Profile" section="profile/">
-  <section class="card-box">
-    <h2 style="margin-top:0">Portrait</h2>
-    <div class="item" style="border:0;padding:0">
-      {s.portrait ? <img class="th" src={mediaUrl(s.portrait)} alt="Current portrait" /> : <div class="ph g3" aria-label="No portrait yet"></div>}
-      <div>
-        <form method="post" enctype="multipart/form-data" data-upload>
-          <input type="hidden" name="_action" value="portrait" />
-          <label>New photo <input type="file" name="file" accept="image/*" data-image required /></label>
-          <p class="hint">Shown in About on the home page, cropped to a 4:5 portrait. Resized in your browser before upload.</p>
-          <div class="row-actions">
-            <button>Upload portrait</button>
-          </div>
-        </form>
-        {s.portrait && (
-          <form method="post" class="row-actions">
-            <input type="hidden" name="_action" value="removePortrait" />
-            <button class="danger small" data-confirm="Remove the portrait?">Remove</button>
-          </form>
-        )}
-      </div>
-    </div>
-  </section>
-
   <section class="card-box">
     <h2 style="margin-top:0">CV</h2>
     <p>{s.cv ? <a href={mediaUrl(s.cv)} target="_blank" rel="noopener">Current CV (PDF) ↗</a> : <span class="muted">No CV yet: the button on the site says “coming soon”.</span>}</p>
