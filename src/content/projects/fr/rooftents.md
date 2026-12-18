@@ -2,15 +2,15 @@
 title: 360 Roof Tents
 order: 4
 year: "2022"
-dek: Le site d'une entreprise de tentes de toit, réalisé sur Wix.
-summary: Le site d'une entreprise de tentes de toit.
-role: Contenu, traduction, retouche photo
-type: Site d'entreprise
-stack: [Wix, Contenu, Retouche photo]
+dek: The website of a rooftop-tent company, built on Wix.
+summary: The website of a rooftop-tent company.
+role: Content, translation, photo editing
+type: Company website
+stack: [Wix, Content, Photo editing]
 image: ../../../assets/projects/rooftents.png
-imageAlt: Le site de 360 Roof Tents, tel qu'il était
-caption: Page d'accueil, telle qu'elle était. Le site n'est plus en ligne.
+imageAlt: The 360 Roof Tents website, as it was
+caption: Homepage, as it was. The site is no longer online.
 status: offline
 ---
 
-Je me suis occupée du contenu, de la traduction et de la retouche photo. L'entreprise a depuis fermé ; il en reste les captures d'écran.
+I handled the content, translation and photo editing. The company has since closed; the screenshots remain.

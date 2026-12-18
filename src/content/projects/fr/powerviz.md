@@ -2,16 +2,16 @@
 title: PowerViz
 order: 2
 year: "2023"
-dek: Une application de bureau qui affiche chaque jour une citation que vous avez choisie, avec des rappels pour la garder en tête.
-summary: Une application de bureau qui affiche une citation par jour, avec des rappels.
-role: Design et développement
-type: Application de bureau
+dek: A desktop app that shows you one quote a day, chosen by you, with reminders to keep it in mind.
+summary: A desktop app that shows you one quote a day, with reminders.
+role: Design and development
+type: Desktop app
 stack: [Electron, JavaScript]
 image: ../../../assets/projects/powerviz.png
-imageAlt: L'application de bureau PowerViz
-caption: La première version, 2023. Nouvelles captures après la refonte.
+imageAlt: The PowerViz desktop app
+caption: The first version, 2023. New screenshots after the rebuild.
 status: rebuilding
 featured: true
 ---
 
-Créée avec Electron en 2023, en cours de refonte avec ce que je sais aujourd'hui.
+First built with Electron in 2023, now being rebuilt with what I know today.

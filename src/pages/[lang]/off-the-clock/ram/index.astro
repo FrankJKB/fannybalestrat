@@ -16,7 +16,7 @@ const trips = await listTrips();
   <div class="wrap">
     <header class="page-head">
       <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.ram") }]} />
-      <h1>RAM <span class="muted" style="font-style:italic">— Random Access Memories</span></h1>
+      <h1>{t("room.ram")}</h1>
       <p class="dek dek-wide">{t("room.ram.text")}</p>
     </header>
     {trips.length === 0 ? <p class="empty">{t("empty")}</p> : (

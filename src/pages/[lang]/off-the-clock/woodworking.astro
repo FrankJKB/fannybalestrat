@@ -27,7 +27,7 @@ const ratioOf = (ph: PiecePhoto, i: number) => {
     <header class="page-head">
       <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.wood") }]} />
       <h1>{t("room.wood")}</h1>
-      <p class="dek">{t("room.wood.text")}</p>
+      <p class="dek dek-wide">{t("room.wood.text")}</p>
     </header>
     {pieces.length === 0 ? <p class="empty">{t("empty")}</p> : (
       <div class="wood-wall">

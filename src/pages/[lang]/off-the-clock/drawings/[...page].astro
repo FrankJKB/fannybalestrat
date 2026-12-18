@@ -2,34 +2,24 @@
 import Base from "../../../../layouts/Base.astro";
 import Crumbs from "../../../../components/Crumbs.astro";
 import Lightbox from "../../../../components/Lightbox.astro";
-import Pagination from "../../../../components/Pagination.astro";
 import { href, useTranslations } from "../../../../i18n/ui";
 import { langParam } from "../../../../lib";
-import { listDrawingsPage, loc, mediaUrl } from "../../../../server/db";
+import { listDrawings, loc, mediaUrl } from "../../../../server/db";
 
 export const prerender = false;
 const lang = langParam(Astro.params.lang);
 if (!lang) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
-
-/** Drawings per page */
-const PER_PAGE = 4;
 const baseUrl = href(lang, "off-the-clock/drawings");
 
-// /drawings/ is page 1, /drawings/2/ is page 2, and so on
-const param = Astro.params.page;
-if (param !== undefined && !/^[1-9]\d{0,4}$/.test(param)) return new Response(null, { status: 404 });
-const page = param ? Number(param) : 1;
-if (param === "1") return Astro.redirect(baseUrl, 301);
+// All drawings are on one page. /drawings/2/ etc. (from when the room had pages) lead back to it.
+if (Astro.params.page !== undefined) {
+  return /^[1-9]\d{0,4}$/.test(Astro.params.page) ? Astro.redirect(baseUrl, 301) : new Response(null, { status: 404 });
+}
 
-const { items: drawings, total } = await listDrawingsPage(page, PER_PAGE);
-const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-if (page > pages) return new Response(null, { status: 404 });
-
-const title = page > 1 ? `${t("room.drawings")} · ${t("pages.page")} ${page}` : t("room.drawings");
-const offset = (page - 1) * PER_PAGE;
+const drawings = await listDrawings();
 ---
-<Base lang={lang} title={title} description={t("room.drawings.text")} active="off">
+<Base lang={lang} title={t("room.drawings")} description={t("room.drawings.text")} active="off">
   <div class="wrap">
     <header class="page-head">
       <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.drawings") }]} />
@@ -37,25 +27,24 @@ const offset = (page - 1) * PER_PAGE;
       <p class="dek dek-wide">{t("room.drawings.text")}</p>
     </header>
     {drawings.length === 0 ? <p class="empty">{t("empty")}</p> : (
-      <div class="drawings" data-gallery>
+      <div class="wood-wall" data-gallery>
         {drawings.map((v, i) => {
           const desc = loc(v, "desc", lang);
-          const label = desc || `${t("room.drawings")} ${offset + i + 1}`;
+          const label = desc || `${t("room.drawings")} ${i + 1}`;
           const ratio = v.width && v.height ? v.width / v.height : 0;
           return (
-            <figure class="photo">
+            <figure class="photo wood-piece drawing">
               <button type="button" aria-label={`${t("lightbox.open")}: ${label}`}>
-                <div class="ph" style={ratio ? `aspect-ratio:${ratio};width:min(100%, calc(65vh * ${ratio}))` : undefined} data-ratio={ratio || undefined}>
-                  <img src={mediaUrl(v.thumb_key ?? v.key)} data-full={mediaUrl(v.key)} alt={label} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                <div class="ph" style={ratio ? `aspect-ratio:${ratio}` : undefined} data-ratio={ratio || undefined}>
+                  <img src={mediaUrl(v.thumb_key ?? v.key)} data-full={mediaUrl(v.key)} alt={label} loading={i < 6 ? "eager" : "lazy"} decoding="async" />
                 </div>
               </button>
-              {desc && <figcaption>{desc}</figcaption>}
+              {desc && <figcaption class="wood-text"><p>{desc}</p></figcaption>}
             </figure>
           );
         })}
       </div>
     )}
-    <Pagination lang={lang} page={page} pages={pages} base={baseUrl} />
   </div>
   <Lightbox lang={lang} />
 </Base>

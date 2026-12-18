@@ -2,16 +2,16 @@
 title: Hypno Bien Être
 order: 1
 year: "2025"
-dek: Un site pour un cabinet d'hypnothérapie, apaisant et rassurant, sur le domaine du praticien.
-summary: Un site apaisant et rassurant pour un cabinet d'hypnothérapie.
-role: Design, développement, mise en ligne
-type: Site client
+dek: A website for a hypnotherapy practice, calm and trustworthy, on the practitioner's own domain.
+summary: A calm, trustworthy website for a hypnotherapy practice.
+role: Design, development, launch
+type: Client website
 stack: [HTML, CSS, JavaScript, Bootstrap]
 image: ../../../assets/projects/hypno.jpg
-imageAlt: Page d'accueil du site Hypno Bien Être
-caption: Page d'accueil, ordinateur.
+imageAlt: Homepage of the Hypno Bien Être website
+caption: Homepage, desktop.
 site: https://hypnobienetre.ca
 featured: true
 ---
 
-J'ai travaillé avec le praticien pour traduire son approche en un site apaisant et rassurant, puis je l'ai conçu, développé et mis en ligne sur son propre domaine.
+I worked with the practitioner to turn his approach into a calm, trustworthy site, then designed, built and launched it on his own domain.
