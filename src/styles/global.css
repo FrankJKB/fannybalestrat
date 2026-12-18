@@ -251,10 +251,9 @@
   /* ---------- Off the clock hub ---------- */
   .hub { display: grid; gap: var(--s-12) var(--s-8); }
   @media (min-width: 40rem) { .hub { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 64rem) { .hub { grid-template-columns: repeat(3, 1fr); } }
   .tile { text-decoration: none; display: block; }
   .tile:hover { color: inherit; }
-  .tile .ph { aspect-ratio: 3 / 2; margin-bottom: var(--s-4); border-radius: var(--radius-photo); }
+  .tile .ph { aspect-ratio: 2 / 1; margin-bottom: var(--s-4); border-radius: var(--radius-photo); }
   .tile h2 { font-size: 1.5rem; margin: var(--s-2) 0; }
   .tile:hover h2 { color: var(--accent); }
   .tile p { color: var(--muted); margin: 0; font-size: .875rem; }
@@ -269,6 +268,8 @@
   .book-room p { margin: var(--s-1) 0 0; color: var(--muted); font-size: .9375rem; }
   .book-room .out { font-size: .875rem; color: var(--muted); white-space: nowrap; }
   a.book-room:hover h2, a.book-room:hover .out { color: var(--accent); }
+  .thoughts-room .quote { font: italic 300 2.75rem/1 var(--font-serif); color: var(--faint); width: 3.25rem; text-align: center; }
+  .thoughts-room + .book-room { margin-top: 0; border-top: 0; }
 
   /* ---------- RAM ---------- */
   .trips { display: grid; gap: var(--s-12) var(--s-8); }
@@ -340,14 +341,12 @@
   .wood-text { margin-top: var(--s-3); }
   .wood-text h2 { font-size: 1.375rem; margin: 0 0 var(--s-1); }
   .wood-text p { color: var(--muted); font-size: .9375rem; margin: var(--s-2) 0 0; }
-  /* Drawings: shown whole, two per row */
-  .drawings { display: grid; gap: var(--s-12) var(--s-8); align-items: start; }
-  @media (min-width: 40rem) { .drawings { grid-template-columns: 1fr 1fr; } }
-  .drawings .photo { margin: 0; }
-  .drawings .photo button { border-radius: var(--radius-photo); }
-  .drawings .ph { margin-inline: auto; border-radius: var(--radius-photo); background: var(--bg-soft); }
-  .drawings .ph img { object-fit: contain; }
-  .drawings figcaption { font: italic 400 1rem/1.5 var(--font-serif); color: var(--muted); margin-top: var(--s-3); text-align: center; }
+  /* Drawings: same mosaic as Woodworking, each drawing whole */
+  .wood-piece.drawing { margin: 0 0 var(--s-12); }
+  .drawing button, .drawing .ph { border-radius: var(--radius-photo); }
+  .drawing .ph { background: var(--bg-soft); }
+  .drawing .ph img { object-fit: contain; }
+  .drawing .wood-text p { margin: 0; }
 
   /* ---------- Writing ---------- */
   .posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }

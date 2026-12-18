@@ -16,7 +16,7 @@ const [settings, certs] = await Promise.all([getSettings(), listCerts()]);
 const skills = [
   { title: t("skills.core"), items: ["Angular", "TypeScript", "JavaScript", "RxJS", "HTML & CSS"] },
   { title: t("skills.also"), items: ["Java", "Spring Boot", "REST APIs", "MySQL", "Docker"] },
-  { title: t("skills.ways"), items: lang === "fr" ? ["Agile", "Revue de code", "Accessibilité", "Design responsive"] : ["Agile", "Code review", "Accessibility", "Responsive design"] },
+  { title: t("skills.ways"), items: ["Agile", "Code review", "Accessibility", "Responsive design"] },
 ];
 const portrait = mediaUrl(settings.portrait);
 const cv = mediaUrl(settings.cv);

@@ -16,7 +16,7 @@ const posts = await listPosts(lang);
     <header class="page-head">
       <Crumbs items={[{ label: t("off.title"), href: href(lang, "off-the-clock") }, { label: t("room.writing") }]} />
       <h1>{t("room.writing")}</h1>
-      <p class="dek">{t("room.writing.text")}</p>
+      <p class="dek dek-wide">{t("room.writing.text")}</p>
     </header>
     {posts.length === 0 ? <p class="empty">{t("empty")}</p> : (
       <ul class="posts">

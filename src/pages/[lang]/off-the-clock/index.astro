@@ -16,9 +16,8 @@ const cover = (room: CoverRoom) => mediaUrl(settings[`cover_${room}_thumb`] || s
 const t = useTranslations(lang);
 const base = "off-the-clock";
 
-// Room order: Writing, SciFi Visions, Drawings, RAM, Woodworking (the book comes last, below)
+// The four rooms (2 × 2), then Thoughts & Questions and the book as rows below
 const rooms = [
-  { url: href(lang, `${base}/writing`), cover: cover("writing"), title: t("room.writing.title"), text: t("room.writing.text"), art: "writing" },
   { url: href(lang, `${base}/visions`), cover: cover("visions"), title: t("room.visions"), text: t("room.visions.text"), art: "scifi" },
   { url: href(lang, `${base}/drawings`), cover: cover("drawings"), title: t("room.drawings"), text: t("room.drawings.text"), art: "drawings" },
   { url: href(lang, `${base}/ram`), cover: cover("ram"), title: t("room.ram.title"), text: t("room.ram.text"), art: "travel" },
@@ -31,13 +30,12 @@ const BookTag = book ? "a" : "div";
     <header class="page-head">
       <Crumbs items={[{ label: t("nav.home"), href: href(lang) }, { label: t("off.title") }]} />
       <h1>{t("off.title")}</h1>
-      <p class="dek">{t("off.dek")}</p>
+      <p class="dek dek-wide">{t("off.dek")}</p>
     </header>
     <div class="hub">
       {rooms.map((r) => (
         <a class="tile" href={r.url}>
           {r.cover && <div class="ph"><img src={r.cover} alt="" loading="lazy" decoding="async" /></div>}
-          {!r.cover && r.art === "writing" && <div class="ph ph-writing" aria-hidden="true"><span>&ldquo;&nbsp;&rdquo;</span></div>}
           {!r.cover && r.art === "scifi" && <div class="ph ph-scifi" aria-hidden="true"><SciFiArt art="ringed" label="" /></div>}
           {!r.cover && r.art === "drawings" && <div class="ph ph-drawings" aria-hidden="true"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M18 60c10-18 22-30 36-30s20 12 30 12 14-8 18-14" /><path d="M22 66c14-6 30-8 46-6" opacity=".6" /><circle cx="86" cy="24" r="7" opacity=".7" /></svg></div>}
           {!r.cover && r.art === "travel" && <div class="ph ph-travel" aria-hidden="true"></div>}
@@ -47,6 +45,14 @@ const BookTag = book ? "a" : "div";
         </a>
       ))}
     </div>
+    <a class="book-room thoughts-room" href={href(lang, `${base}/writing`)}>
+      <span class="quote" aria-hidden="true">&ldquo;&thinsp;&rdquo;</span>
+      <span>
+        <h2>{t("room.writing")}</h2>
+        <p>{t("room.writing.text")}</p>
+      </span>
+      <span class="out">{t("room.writing.out")}</span>
+    </a>
     <BookTag class="book-room" href={book || undefined} rel={book ? "noopener" : undefined}>
       {cover("book") ? <img class="book-cover" src={cover("book")} alt="" loading="lazy" decoding="async" /> : <span class="spine" aria-hidden="true"></span>}
       <span>

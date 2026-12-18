@@ -109,7 +109,7 @@ export interface Post {
 }
 export interface Cert { id: number; name: string; issuer: string; year: string; position: number }
 /** The Off the clock rooms (and the book) that can have a cover photo */
-export const coverRooms = ["writing", "visions", "drawings", "ram", "wood", "book"] as const;
+export const coverRooms = ["visions", "drawings", "ram", "wood", "book"] as const;
 export type CoverRoom = (typeof coverRooms)[number];
 type CoverKeys = { [R in CoverRoom as `cover_${R}` | `cover_${R}_thumb`]: string };
 export interface Settings extends CoverKeys { credly: string; book: string; cv: string; portrait: string }
@@ -182,14 +182,6 @@ export async function listPieces() {
 
 export async function listDrawings() {
   return (await (await db()).prepare("SELECT * FROM drawings ORDER BY position, id").all<Drawing>()).results;
-}
-
-/** One page of drawings, plus the total count for the page links */
-export async function listDrawingsPage(page: number, perPage: number) {
-  const d = await db();
-  const total = (await d.prepare("SELECT COUNT(*) AS n FROM drawings").first<{ n: number }>())?.n ?? 0;
-  const items = (await d.prepare("SELECT * FROM drawings ORDER BY position, id LIMIT ? OFFSET ?").bind(perPage, (page - 1) * perPage).all<Drawing>()).results;
-  return { items, total };
 }
 
 export async function listPosts(lang?: "en" | "fr", { drafts = false } = {}) {

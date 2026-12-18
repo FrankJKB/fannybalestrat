@@ -2,17 +2,17 @@
 title: Videos Digitales Pro
 order: 3
 year: "2023"
-dek: Le site d'une entreprise de numérisation de vidéos et de photos.
-summary: Le site d'une entreprise de numérisation de vidéos et de photos.
-role: Contenu, traduction, développement
-type: Site client
+dek: The website of a company that digitizes home videos and photos.
+summary: The website of a company that digitizes home videos and photos.
+role: Content, translation, development
+type: Client website
 stack: [HTML, CSS, Bootstrap]
 image: ../../../assets/projects/vdp.png
-imageAlt: Page d'accueil du site Videos Digitales Pro
-caption: Page d'accueil, ordinateur. Nouvelles captures après la refonte.
+imageAlt: Homepage of the Videos Digitales Pro website
+caption: Homepage, desktop. New screenshots after the rebuild.
 status: rebuilding
 site: https://videosdigitalespro.ca
 featured: true
 ---
 
-J'ai rédigé et traduit le contenu, puis développé le site. Une refonte moderne est en cours.
+I wrote and translated the content and built the site. A modern rebuild is in progress.
