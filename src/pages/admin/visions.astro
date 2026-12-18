@@ -1,8 +1,9 @@
 ---
 import Admin from "../../layouts/Admin.astro";
 import SciFiArt from "../../components/SciFiArt.astro";
-import { db, deleteFiles, listVisions, mediaUrl, move, nextPosition } from "../../server/db";
-import { handleActions, num, storeImages, str } from "../../server/admin";
+import Arrange from "../../components/Arrange.astro";
+import { db, deleteFiles, listVisions, mediaUrl, move, nextPosition, reorder } from "../../server/db";
+import { handleActions, idList, num, storeImages, str } from "../../server/admin";
 
 export const prerender = false;
 
@@ -31,6 +32,7 @@ const res = await handleActions(Astro, {
   },
   up: async (f) => { await move("visions", num(f, "id")!, -1); return "Moved"; },
   down: async (f) => { await move("visions", num(f, "id")!, 1); return "Moved"; },
+  reorder: async (f) => { await reorder("visions", idList(f)); return "Order saved"; },
 });
 if (res) return res;
 const visions = await listVisions();
@@ -51,6 +53,7 @@ const visions = await listVisions();
   </section>
 
   <h2>On the page ({visions.length})</h2>
+  <Arrange items={visions.map((v) => ({ id: v.id, src: v.key ? mediaUrl(v.thumb_key ?? v.key) : null, label: "Sample" }))} />
   <div class="items">
     {visions.map((v, i) => (
       <form method="post" class="item">

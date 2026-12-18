@@ -158,18 +158,14 @@
   .card p { color: var(--muted); font-size: .9375rem; }
 
   /* ---------- About (on home) ---------- */
-  .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-12); }
+  .about-main, .about-side { display: grid; gap: var(--s-8); align-content: start; }
   @media (min-width: 56rem) {
-    .about {
-      grid-template-columns: 5fr 7fr; column-gap: var(--s-16); row-gap: var(--s-8);
-      grid-template-areas: "head bio" "skills bio" "certs bio"; grid-template-rows: auto auto 1fr;
-    }
-    .about-heading { grid-area: head; }
-    .about-bio { grid-area: bio; }
-    .about .skills { grid-area: skills; }
-    .about .certs { grid-area: certs; }
+    .about { grid-template-columns: 5fr 7fr; column-gap: var(--s-16); }
+    .about-side { grid-column: 1; grid-row: 1; }
+    .about-main { grid-column: 2; grid-row: 1; }
   }
-  .about-heading { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin: 0; max-width: 16ch; }
+  .about-heading { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin: 0; }
   .skills { display: grid; gap: var(--s-6); margin: 0; }
   /* Each skill is a small pill, the same shape as the "Site offline" chip */
   .skills h3 { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s-3); }
@@ -201,7 +197,8 @@
 
   /* ---------- Work page ---------- */
   /* The first project is large; the others are compact rows with a smaller screenshot */
-  .pj-list { display: grid; padding-bottom: var(--s-24); }
+  .pj-list { display: grid; }
+  .pj-small:last-child { padding-bottom: 0; }
   .pj { scroll-margin-top: 6rem; display: grid; gap: var(--s-8); align-content: start; }
   .pj-lead { margin-bottom: var(--s-24); }
   .pj-small { padding-block: var(--s-12); border-top: 1px solid var(--rule); }
@@ -383,14 +380,8 @@
   .empty { font: italic 300 1.25rem/1.5 var(--font-serif); color: var(--muted); padding: var(--s-12) 0; }
 
   /* ---------- Footer ---------- */
-  .site-footer { margin-top: var(--s-32); border-top: 1px solid var(--rule); padding: var(--s-12) 0 var(--s-8); }
-  .site-footer .wrap { display: grid; gap: var(--s-6); }
-  @media (min-width: 48rem) { .site-footer .wrap { grid-template-columns: 1fr auto; align-items: end; } }
-  .f-name { font: 400 1.75rem/1 var(--font-serif); margin-bottom: var(--s-4); }
-  .socials { display: flex; gap: var(--s-6); list-style: none; padding: 0; margin: 0; font-size: .9375rem; }
-  .socials a { display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none; color: var(--muted); }
-  .socials a:hover { color: var(--ink); }
-  .socials svg { width: 1rem; height: 1rem; }
+  /* Footer: just the copyright line */
+  .site-footer { margin-top: var(--s-16); border-top: 1px solid var(--rule); padding: var(--s-6) 0; }
   .copy { font-size: .6875rem; color: var(--faint); letter-spacing: .02em; margin: 0; }
 }
 

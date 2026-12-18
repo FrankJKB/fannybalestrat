@@ -70,7 +70,7 @@ const en = {
   "room.wood.text": "Because I love wood and making things with my hands.",
   "wood.photos": "photos",
   "room.drawings": "Drawings",
-  "room.drawings.text": "Doodles and drawings (let's be honest - psychedelics inspired).",
+  "room.drawings.text": "Drawings and doodles - inspired by plant medicine wisdom.",
   "room.book": "The book",
   "room.book.text": "A personal story, in book form.",
   "room.book.out": "On Amazon ↗",
@@ -88,7 +88,7 @@ const en = {
   "lightbox.close": "Close",
   "lightbox.open": "Open image",
 
-  "footer.contact": "Want to say hi? Find me on LinkedIn.",
+  "about.linkedin": "Say hi on LinkedIn",
 
 } as const;
 
